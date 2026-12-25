@@ -1,0 +1,389 @@
+{
+  "editions": {
+    "2025": {
+      "title": "GEBCO_2025 Grid",
+      "doi": "10.5285/37c52e96-24ea-67ce-e063-7086abc05f29",
+      "citation": "GEBCO Compilation Group (2025) GEBCO 2025 Grid (doi:10.5285/37c52e96-24ea-67ce-e063-7086abc05f29)",
+      "release": "August 2025",
+      "release_page": "https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2025-grid",
+      "srtm15_version": "2.7",
+      "nominal_datetime": "2025-07-18T00:00:00Z",
+      "ceda_dir": "bodc/gebco/global/gebco_2025",
+      "sources": {
+        "elevation_nc": {
+          "path": "ice_surface_elevation/netcdf/GEBCO_2025.nc",
+          "size": 7466018396,
+          "md5": "cd18ddc4162134465af310f714d50f01"
+        },
+        "elevation_zip": {
+          "path": "ice_surface_elevation/netcdf/gebco_2025.zip",
+          "size": 4246227445,
+          "md5": "0e4c16948715b1ec2dab1b8b731d5472",
+          "member": "GEBCO_2025.nc"
+        },
+        "tid_nc": {
+          "path": "type_identifier_grid/netcdf/gebco_2025_tid.nc",
+          "size": 3733540432,
+          "md5": "d812af69604e2621c9f3995400d02fe1"
+        },
+        "tid_zip": {
+          "path": "type_identifier_grid/geotiff/gebco_2025_tid_geotiff.zip",
+          "size": 94946137,
+          "md5": "e98d54fcd16330984433420584dc547f"
+        },
+        "documentation": {
+          "path": "GEBCO_Grid_documentation.pdf",
+          "size": 246806,
+          "md5": "877ed5f05f2b0c8bc212d9f6823ac5a9"
+        },
+        "terms_of_use": {
+          "path": "GEBCO_Grid_terms_of_use.pdf",
+          "size": 145503,
+          "md5": "8b75b5f2865f16f4e50533f34a4d7a9b"
+        },
+        "contributors": {
+          "path": "metadata_GEBCO_2025.csv",
+          "size": 12083,
+          "md5": "4df7c09798d255fc70b3dcaa5f8eb116"
+        }
+      },
+      "elevation_copy": "https://data.source.coop/ausantarctic/gebco/GEBCO_2025.tif"
+    },
+    "2026": {
+      "title": "GEBCO_2026 Grid",
+      "doi": "10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa",
+      "citation": "GEBCO Bathymetric Compilation Group 2026 (2026). The GEBCO_2026 Grid - a continuous terrain model for oceans and land at 15 arc-second intervals. NERC EDS British Oceanographic Data Centre NOC. doi:10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa",
+      "release": "April 2026",
+      "release_page": "https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2026-grid",
+      "srtm15_version": "2.8",
+      "nominal_datetime": "2026-04-17T00:00:00Z",
+      "ceda_dir": "bodc/gebco/global/gebco_2026",
+      "sources": {
+        "elevation_nc": {
+          "path": "ice_surface_elevation/netcdf/GEBCO_2026.nc",
+          "size": 7466018396,
+          "md5": "7d24e99113651f5278b50e99bb9e92f9"
+        },
+        "elevation_zip": {
+          "path": "ice_surface_elevation/netcdf/GEBCO_2026.zip",
+          "size": 4252016343,
+          "md5": "b6e4bc57fc384a0826f42d6ca9291111",
+          "member": "GEBCO_2026.nc"
+        },
+        "tid_nc": {
+          "path": "type_identifier_grid/netcdf/gebco_2026_tid.nc",
+          "size": 3733523740,
+          "md5": "e519ca06517d0b1fb84d82173ef223fe"
+        },
+        "tid_zip": {
+          "path": "type_identifier_grid/geotiff/gebco_2026_tid_geotiff.zip",
+          "size": 96150976,
+          "md5": "92239c6096451eb177ebdd38c4e4a965"
+        },
+        "documentation": {
+          "path": "GEBCO_Grid_docmentation.pdf",
+          "size": 266395,
+          "md5": "05791ec9af9f670727087c0c94d98053"
+        },
+        "terms_of_use": {
+          "path": "GEBCO_Grid_terms_of_use.pdf",
+          "size": 145503,
+          "md5": "8b75b5f2865f16f4e50533f34a4d7a9b"
+        },
+        "contributors": {
+          "path": "metadata_GEBCO_2026.csv",
+          "size": 12139,
+          "md5": "a6657cf970cc4ca6c36b15e96b5e9a6a"
+        }
+      },
+      "elevation_copy": "https://data.source.coop/ausantarctic/gebco/GEBCO_2026.tif"
+    }
+  },
+  "ceda_data": "https://dap.ceda.ac.uk",
+  "ceda_listing": "https://data.ceda.ac.uk",
+  "tid_classes": [
+    {
+      "value": 0,
+      "name": "land",
+      "group": "Land",
+      "title": "Land",
+      "description": "Land.",
+      "color": "ffebba",
+      "alpha": 255
+    },
+    {
+      "value": 10,
+      "name": "singlebeam",
+      "group": "Direct measurement",
+      "title": "Singlebeam",
+      "description": "Depth value collected by a single beam echo-sounder.",
+      "color": "b57db5",
+      "alpha": 255
+    },
+    {
+      "value": 11,
+      "name": "multibeam",
+      "group": "Direct measurement",
+      "title": "Multibeam",
+      "description": "Depth value collected by a multibeam echo-sounder.",
+      "color": "e60000",
+      "alpha": 255
+    },
+    {
+      "value": 12,
+      "name": "seismic",
+      "group": "Direct measurement",
+      "title": "Seismic",
+      "description": "Depth value collected by seismic methods.",
+      "color": "739450",
+      "alpha": 255
+    },
+    {
+      "value": 13,
+      "name": "isolated-sounding",
+      "group": "Direct measurement",
+      "title": "Isolated sounding",
+      "description": "Depth value that is not part of a regular survey or trackline.",
+      "color": "a87000",
+      "alpha": 255
+    },
+    {
+      "value": 14,
+      "name": "enc-sounding",
+      "group": "Direct measurement",
+      "title": "ENC sounding",
+      "description": "Depth value extracted from an Electronic Navigation Chart (ENC).",
+      "color": "ffa6d6",
+      "alpha": 255
+    },
+    {
+      "value": 15,
+      "name": "lidar",
+      "group": "Direct measurement",
+      "title": "Lidar",
+      "description": "Depth derived from a bathymetric lidar sensor.",
+      "color": "baff73",
+      "alpha": 255
+    },
+    {
+      "value": 16,
+      "name": "optical",
+      "group": "Direct measurement",
+      "title": "Optical",
+      "description": "Depth measured by optical light sensor.",
+      "color": "004da8",
+      "alpha": 255
+    },
+    {
+      "value": 17,
+      "name": "combined-direct",
+      "group": "Direct measurement",
+      "title": "Combination of direct measurement methods",
+      "description": "Combination of direct measurement methods.",
+      "color": "ffff00",
+      "alpha": 255
+    },
+    {
+      "value": 40,
+      "name": "predicted-satellite-gravity",
+      "group": "Indirect measurement",
+      "title": "Predicted from satellite-derived gravity",
+      "description": "Depth value is an interpolated value guided by satellite-derived gravity data.",
+      "color": "e1e1e1",
+      "alpha": 153
+    },
+    {
+      "value": 41,
+      "name": "interpolated",
+      "group": "Indirect measurement",
+      "title": "Interpolated by a computer algorithm",
+      "description": "Depth value is an interpolated value based on a computer algorithm (e.g. Generic Mapping Tools).",
+      "color": "94c1bf",
+      "alpha": 153
+    },
+    {
+      "value": 42,
+      "name": "contours-charts",
+      "group": "Indirect measurement",
+      "title": "Digital bathymetric contours from charts",
+      "description": "Depth value taken from a bathymetric contour data set.",
+      "color": "e69800",
+      "alpha": 255
+    },
+    {
+      "value": 43,
+      "name": "contours-enc",
+      "group": "Indirect measurement",
+      "title": "Digital bathymetric contours from ENCs",
+      "description": "Depth value taken from bathymetric contours from an Electronic Navigation Chart (ENC).",
+      "color": "ff73df",
+      "alpha": 255
+    },
+    {
+      "value": 44,
+      "name": "gravity-guided-soundings",
+      "group": "Indirect measurement",
+      "title": "Soundings in a gravity-guided grid",
+      "description": "Depth value at this location is based on bathymetric depths from multiple sources including measured and derived data and included within a gridded data set where interpolation between sounding points is guided by satellite-derived gravity data.",
+      "color": "55ff00",
+      "alpha": 255
+    },
+    {
+      "value": 45,
+      "name": "predicted-airborne-gravity",
+      "group": "Indirect measurement",
+      "title": "Predicted from helicopter or flight-derived gravity",
+      "description": "Predicted based on helicopter/flight-derived gravity data.",
+      "color": "ffcc1c",
+      "alpha": 255
+    },
+    {
+      "value": 46,
+      "name": "grounded-iceberg",
+      "group": "Indirect measurement",
+      "title": "Grounded iceberg draft",
+      "description": "Depth estimated by calculating the draft of a grounded iceberg using satellite-derived freeboard measurement.",
+      "color": "c8d21c",
+      "alpha": 255
+    },
+    {
+      "value": 47,
+      "name": "grounded-argo-float",
+      "group": "Indirect measurement",
+      "title": "Grounded Argo float",
+      "description": "Depth derived from grounded Argo float data.",
+      "color": "d2831b",
+      "alpha": 255
+    },
+    {
+      "value": 48,
+      "name": "animal-borne-logger",
+      "group": "Indirect measurement",
+      "title": "Animal-borne data logger",
+      "description": "Depth measured by animal-borne data loggers.",
+      "color": "ccd21b",
+      "alpha": 255
+    },
+    {
+      "value": 70,
+      "name": "pre-generated-grid",
+      "group": "Unknown",
+      "title": "Pre-generated grid",
+      "description": "Depth value is taken from a pre-generated grid that is based on mixed source data types, e.g. single beam, multibeam, interpolation etc.",
+      "color": "293c63",
+      "alpha": 255
+    },
+    {
+      "value": 71,
+      "name": "unknown-source",
+      "group": "Unknown",
+      "title": "Unknown source",
+      "description": "Depth value from an unknown source.",
+      "color": "00eb79",
+      "alpha": 255
+    },
+    {
+      "value": 72,
+      "name": "steering-points",
+      "group": "Unknown",
+      "title": "Steering points",
+      "description": "Depth value used to constrain the grid in areas of poor data coverage.",
+      "color": "a3ff8a",
+      "alpha": 255
+    }
+  ],
+  "elevation_stops": [
+    [
+      -11000,
+      "08133a"
+    ],
+    [
+      -8000,
+      "0b2457"
+    ],
+    [
+      -6000,
+      "113a7c"
+    ],
+    [
+      -5000,
+      "1a4f97"
+    ],
+    [
+      -4000,
+      "2466ad"
+    ],
+    [
+      -3000,
+      "3480bf"
+    ],
+    [
+      -2000,
+      "4c9acd"
+    ],
+    [
+      -1000,
+      "6fb4d9"
+    ],
+    [
+      -500,
+      "8fc8e3"
+    ],
+    [
+      -200,
+      "afd9ec"
+    ],
+    [
+      -50,
+      "cde8f3"
+    ],
+    [
+      -1,
+      "e3f3f8"
+    ],
+    [
+      0,
+      "3c7d3a"
+    ],
+    [
+      50,
+      "5e9a46"
+    ],
+    [
+      200,
+      "8bb35a"
+    ],
+    [
+      500,
+      "c3c97a"
+    ],
+    [
+      1000,
+      "dcc88a"
+    ],
+    [
+      1500,
+      "c9a874"
+    ],
+    [
+      2000,
+      "b08658"
+    ],
+    [
+      3000,
+      "93694a"
+    ],
+    [
+      4000,
+      "a1938b"
+    ],
+    [
+      5000,
+      "d7d2cf"
+    ],
+    [
+      9000,
+      "ffffff"
+    ]
+  ]
+}
