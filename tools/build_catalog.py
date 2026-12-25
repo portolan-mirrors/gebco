@@ -143,7 +143,7 @@ def state_problems(state) -> list[str]:
         if year not in CONFIG["editions"]:
             found.append(f"{year}: not in tools/gebco.json")
             continue
-        for key in ("tid", "elevation", "visuals"):
+        for key in ("tid", "elevation", "visuals", "sources", "samples"):
             if key not in ed:
                 found.append(f"{year}: no {key} record")
         if "elevation" in ed:
@@ -159,9 +159,20 @@ def state_problems(state) -> list[str]:
             known = {str(c["value"]) for c in CONFIG["tid_classes"]} | {"127"}
             if set(counts) - known:
                 found.append(f"{year}: TID values outside the class table")
-        for key in ("elevation_visual", "elevation_overview", "tid_overview"):
-            if key not in ed.get("visuals", {}):
+        want = {k: {"size": v["size"], "md5": v["md5"]}
+                for k, v in CONFIG["editions"][year]["sources"].items()}
+        if "sources" in ed and ed["sources"] != want:
+            found.append(f"{year}: the sources in tools/gebco.json differ from the ones built "
+                         "from; rebuild the edition")
+        data_md5 = {"elevation_visual": ed.get("elevation", {}).get("md5"),
+                    "elevation_overview": ed.get("elevation", {}).get("md5"),
+                    "tid_overview": ed.get("tid", {}).get("md5")}
+        for key, md5 in data_md5.items():
+            pic = ed.get("visuals", {}).get(key)
+            if pic is None:
                 found.append(f"{year}: no {key}")
+            elif pic.get("source_md5") != md5:
+                found.append(f"{year}: {key} was drawn from other data; run make_visuals.py")
     return found
 
 
@@ -290,9 +301,24 @@ def edition_metadata_assets(edition: dict) -> dict:
         "terms-of-use": source_asset(edition, "terms_of_use", "GEBCO Grid terms of use (PDF)",
                                      "application/pdf", "metadata"),
         "contributors": source_asset(edition, "contributors",
-                                     "Data sets included in the grid (CSV)", "text/csv",
+                                     "BODC dataset metadata: authors, organisations, contributors (CSV)", "text/csv",
                                      "metadata"),
     }
+
+
+METADATA_ITEM_ASSETS = {
+    "documentation": {"type": "application/pdf", "roles": ["metadata"],
+                      "title": "GEBCO grid documentation (PDF)"},
+    "terms-of-use": {"type": "application/pdf", "roles": ["metadata"],
+                     "title": "GEBCO Grid terms of use (PDF)"},
+    "contributors": {"type": "text/csv", "roles": ["metadata"],
+                     "title": "BODC dataset metadata: authors, organisations, contributors (CSV)"},
+}
+
+
+def attribution(year: str) -> str:
+    ed = CONFIG["editions"][year]
+    return f"{ed['author']}, {ed['title']}"
 
 
 def item_links(coll: str, year: str, edition: dict) -> list[dict]:
@@ -397,7 +423,7 @@ def elevation_style(year: str, ed: dict) -> dict:
         },
         "sources": {
             "gebco": {"type": "raster", "tileSize": 256, "url": f"cog://{url(v['path'])}",
-                      "attribution": f"GEBCO Compilation Group ({year}), {CONFIG['editions'][year]['title']}"},
+                      "attribution": attribution(year)},
         },
         "layers": [{"id": "gebco", "type": "raster", "source": "gebco",
                     "paint": {"raster-resampling": "linear"}}],
@@ -413,9 +439,13 @@ def tid_style(year: str, ed: dict) -> dict:
             "portolan:description": (
                 f"The GEBCO_{year} TID COG drawn with its embedded palette, GEBCO's own TID "
                 "colours (`portolan:legend`), over a light basemap. Cells predicted from "
-                "satellite gravity (40) and interpolated (41) are pale greys, so the measured "
-                "tracks and surveys stand out. Needs maplibre-cog-protocol for cog:// sources."),
-            "portolan:legend": [{"value": c["value"], "label": f"{c['value']}: {c['title']}",
+                "satellite gravity (40) are light grey and interpolated cells (41) muted teal, "
+                "so the measured tracks and surveys stand out. GEBCO's own map draws 40 and 41 "
+                "at 60 % opacity; a TIFF palette cannot hold opacity, so this style draws them "
+                "solid (the item's `tid` render and the thumbnail apply the 60 %). Needs "
+                "maplibre-cog-protocol for cog:// sources."),
+            "portolan:legend": [{"value": c["value"],
+                                 "label": f"{c['value']}: {c['title']}",
                                  "color": f"#{c['color']}"} for c in CONFIG["tid_classes"]],
         },
         "sources": {
@@ -426,7 +456,7 @@ def tid_style(year: str, ed: dict) -> dict:
                           "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"],
             },
             "tid": {"type": "raster", "tileSize": 256, "url": f"cog://{url(ed['tid']['path'])}",
-                    "attribution": f"GEBCO Compilation Group ({year}), {CONFIG['editions'][year]['title']}"},
+                    "attribution": attribution(year)},
         },
         "layers": [
             {"id": "basemap", "type": "raster", "source": "basemap"},
@@ -434,6 +464,43 @@ def tid_style(year: str, ed: dict) -> dict:
              "paint": {"raster-resampling": "nearest", "raster-opacity": 0.9}},
         ],
     }
+
+
+def tid_relief_style(year: str, ed: dict) -> dict:
+    v = ed["visuals"]["elevation_visual"]
+    base = tid_style(year, ed)
+    return {
+        "version": 8,
+        "name": f"GEBCO_{year} TID over the relief",
+        "metadata": {
+            "description": "The source of each cell over the hill-shaded elevation it describes.",
+            "portolan:description": (
+                f"The GEBCO_{year} TID COG in GEBCO's colours at 55 % opacity over the item's "
+                "hill-shaded elevation picture (the elevation collection's `visual` COG), so "
+                "survey tracks and gravity-predicted areas read against the sea-floor features "
+                "they cover: trenches, ridges and seamounts mapped only from gravity show as "
+                "relief under pale grey. Needs maplibre-cog-protocol for cog:// sources."),
+            "portolan:legend": base["metadata"]["portolan:legend"],
+        },
+        "sources": {
+            "relief": {"type": "raster", "tileSize": 256, "url": f"cog://{url(v['path'])}",
+                       "attribution": base["sources"]["tid"]["attribution"]},
+            "tid": base["sources"]["tid"],
+        },
+        "layers": [
+            {"id": "relief", "type": "raster", "source": "relief",
+             "paint": {"raster-resampling": "linear"}},
+            {"id": "tid", "type": "raster", "source": "tid",
+             "paint": {"raster-resampling": "nearest", "raster-opacity": 0.55}},
+        ],
+    }
+
+
+STYLE_TITLES = {
+    ("elevation", "default"): ("Elevation, coloured and hill-shaded", "visual"),
+    ("tid", "default"): ("TID classes in GEBCO's colours", "data"),
+    ("tid", "relief"): ("TID classes over the hill-shaded relief", "data"),
+}
 
 
 # --------------------------------------------------------------- collection
@@ -511,12 +578,13 @@ def collection_for(coll: str, b: "Build", thumb: Path, style_paths: dict[str, Pa
         "overview": overview_asset(coll, year, ed),
     }
     for name, path in style_paths.items():
+        title, over = STYLE_TITLES[(coll, name)]
+        extra = (" and the elevation collection's visual COG" if name == "relief" else "")
         assets[f"style-{name}"] = {
-            "href": f"./styles/{path.name}", "type": STYLE, "roles": ["style", "default"],
-            "title": ("Elevation, coloured and hill-shaded" if coll == "elevation"
-                      else "TID classes in GEBCO's colours"),
-            "description": f"MapLibre style over the GEBCO_{year} item's "
-                           f"{'visual' if coll == 'elevation' else 'data'} COG.",
+            "href": f"./styles/{path.name}", "type": STYLE,
+            "roles": ["style", "default"] if name == "default" else ["style"],
+            "title": title,
+            "description": f"MapLibre style over the GEBCO_{year} item's {over} COG{extra}.",
             "file:size": path.stat().st_size, "file:checksum": multihash(md5_file(path))}
     if coll == "elevation":
         item_assets = {"data": {"type": COG, "roles": ["data"], "title": "Elevation (COG, metres)",
@@ -528,7 +596,8 @@ def collection_for(coll: str, b: "Build", thumb: Path, style_paths: dict[str, Pa
                                   "bands": [{"name": n, "data_type": "uint8"}
                                             for n in ("red", "green", "blue")]},
                        "source-netcdf": {"type": NETCDF, "roles": ["source"],
-                                         "title": "BODC original netCDF"}}
+                                         "title": "BODC original netCDF"},
+                       **METADATA_ITEM_ASSETS}
         description = docs.elevation_description(b)
         keywords = ["bathymetry", "topography", "elevation", "ocean depth", "seafloor", "DEM",
                     "GEBCO", "Seabed 2030", "global", "15 arc-second"]
@@ -540,7 +609,10 @@ def collection_for(coll: str, b: "Build", thumb: Path, style_paths: dict[str, Pa
                                            "raster:spatial_resolution": 463.8}],
                                 "classification:classes": tid_classes()},
                        "source-netcdf": {"type": NETCDF, "roles": ["source"],
-                                         "title": "BODC original TID netCDF"}}
+                                         "title": "BODC original TID netCDF"},
+                       "source-geotiff": {"type": "application/zip", "roles": ["source"],
+                                          "title": "BODC original TID GeoTIFF tiles (zip)"},
+                       **METADATA_ITEM_ASSETS}
         description = docs.tid_description(b)
         keywords = ["bathymetry", "data source", "type identifier", "TID", "multibeam",
                     "satellite gravity", "GEBCO", "Seabed 2030", "global"]
@@ -615,6 +687,8 @@ def root_catalog(b: "Build") -> dict:
             {"rel": "child", "href": "./tid/collection.json", "type": "application/json",
              "title": COLLECTIONS["tid"]},
             license_link(),
+            {"rel": "icon", "href": "./_assets/logo.png", "type": "image/png",
+             "title": "Portolan Mirrors logo (the host's)"},
             {"rel": "via", "href": GRID_PAGE, "type": "text/html",
              "title": "GEBCO gridded bathymetry data (original source)"},
             {"rel": "related", "href": COPDEM, "type": "application/json",
@@ -657,15 +731,18 @@ def build(from_published: bool = False) -> Build:
             rows.append(absolute_links(item, rel))
         rustac.write_sync(str(cdir / "items.parquet"), rows)
         ed = b.editions[b.latest]
-        style = elevation_style(b.latest, ed) if coll == "elevation" else tid_style(b.latest, ed)
-        sp = cdir / "styles" / "default.json"
-        dump(sp, style)
+        styles = ({"default": elevation_style(b.latest, ed)} if coll == "elevation" else
+                  {"default": tid_style(b.latest, ed), "relief": tid_relief_style(b.latest, ed)})
+        style_paths = {}
+        for name, style in styles.items():
+            style_paths[name] = cdir / "styles" / f"{name}.json"
+            dump(style_paths[name], style)
         write_text(cdir / "README.md", docs.collection_readme(coll, b))
         write_text(cdir / "AGENTS.md", docs.collection_agents(coll, b))
         thumb = cdir / "thumbnail.png"
         if not thumb.exists():
             raise SystemExit(f"{thumb} is missing; run tools/make_visuals.py")
-        c = collection_for(coll, b, thumb, {"default": sp})
+        c = collection_for(coll, b, thumb, style_paths)
         pq = cdir / "items.parquet"
         c["assets"]["items"].update({"file:size": pq.stat().st_size,
                                      "file:checksum": multihash(md5_file(pq))})

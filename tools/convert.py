@@ -3,7 +3,8 @@
 
     python tools/convert.py --year 2026 [--work DIR]
 
-Steps, each skipped when its output already exists and checks out:
+Steps, each skipped when its output exists and was made from the same inputs
+(a `<output>.inputs` sidecar records them; `--rebuild` ignores the sidecars):
 
 1. Download the TID GeoTIFF zip and the elevation netCDF zip from CEDA, one
    file at a time, and check each MD5 against CEDA's own listing
@@ -15,8 +16,14 @@ Steps, each skipped when its output already exists and checks out:
    by cell with BODC's netCDF. When no copy exists (`elevation_copy` empty),
    write our own COG from the netCDF with the same options the copy used.
 
-Writes the edition into `<work>/state/state.json` with sizes, checksums, headers, statistics
-and value counts. `tools/build_catalog.py` reads only those state files.
+4. Samples for the docs, measured on the local files: the deepest cell (its
+   position, value and TID code), a window off Tokyo and the share of measured
+   cells in the Gulf of Mexico. `tools/docs.py` prints these, and
+   `tests/test_doc_queries.py` re-runs them against the published files.
+
+Writes the edition into `<work>/state/state.json` with the CEDA sources used
+(size and MD5), sizes, checksums, headers, statistics, value counts and the
+samples. `tools/build_catalog.py` reads only the state.
 """
 from __future__ import annotations
 
@@ -53,6 +60,20 @@ def md5_of(path: Path) -> str:
     return multihash_sha256(path)[1]
 
 
+def inputs_key(**inputs) -> str:
+    return json.dumps(inputs, sort_keys=True)
+
+
+def fresh(out: Path, key: str, rebuild: bool) -> bool:
+    """True when `out` exists and its sidecar says it was made from `key`."""
+    side = out.with_name(out.name + ".inputs")
+    return not rebuild and out.exists() and side.exists() and side.read_text() == key
+
+
+def mark(out: Path, key: str) -> None:
+    out.with_name(out.name + ".inputs").write_text(key)
+
+
 def ceda_url(edition: dict, key: str) -> str:
     return f"{CONFIG['ceda_data']}/{edition['ceda_dir']}/{edition['sources'][key]['path']}"
 
@@ -65,6 +86,11 @@ def download(url: str, dest: Path, size: int, md5: str) -> None:
     if dest.exists() and dest.stat().st_size == size and md5_of(dest) == md5:
         print(f"have {dest.name}")
         return
+    if dest.exists() and dest.stat().st_size >= size:
+        # A complete file with another MD5 (CEDA replaced it) or an oversized
+        # one: start again instead of resuming.
+        print(f"discard {dest.name}: not the file CEDA lists")
+        dest.unlink()
     dest.parent.mkdir(parents=True, exist_ok=True)
     print(f"download {url}")
     subprocess.run(["curl", "-sS", "-L", "--fail", "--retry", "3", "--retry-delay", "10",
@@ -107,6 +133,8 @@ def palette_vrt(src_vrt: Path, dst_vrt: Path) -> None:
         c = colours.get(value)
         if c:
             r, g, b = (int(c["color"][i:i + 2], 16) for i in (0, 2, 4))
+            # A TIFF colour map has no alpha, so GEBCO's 60 % opacity for 40
+            # and 41 cannot be embedded; the render and the thumbnail apply it.
             entries.append(f'<Entry c1="{r}" c2="{g}" c3="{b}" c4="255"/>')
         else:
             entries.append('<Entry c1="0" c2="0" c3="0" c4="0"/>')
@@ -118,18 +146,26 @@ def palette_vrt(src_vrt: Path, dst_vrt: Path) -> None:
     dst_vrt.write_text(text)
 
 
-def build_tid(edition: dict, year: str, work: Path) -> dict:
+def build_tid(edition: dict, year: str, work: Path, rebuild: bool = False) -> dict:
     src = work / "src" / year
     zpath = src / Path(edition["sources"]["tid_zip"]["path"]).name
     tiles = src / "tid"
+    tiles_key = inputs_key(tid_zip=edition["sources"]["tid_zip"]["md5"])
+    stamp = tiles / "tiles"
     with zipfile.ZipFile(zpath) as zf:
         members = [m for m in zf.namelist() if m.endswith(".tif")]
         if len(members) != 8:
             sys.exit(f"expected 8 TID tiles in {zpath.name}, found {len(members)}")
-        if not all((tiles / Path(m).name).exists() for m in members):
+        if not (fresh(stamp, tiles_key, rebuild)
+                and all((tiles / Path(m).name).exists() for m in members)):
+            if tiles.exists():
+                for old in tiles.glob("*.tif"):
+                    old.unlink()
             tiles.mkdir(parents=True, exist_ok=True)
             for m in members:
                 (tiles / Path(m).name).write_bytes(zf.read(m))
+            stamp.write_text("")
+            mark(stamp, tiles_key)
     mosaic = tiles / "mosaic.vrt"
     subprocess.run(["gdalbuildvrt", "-q", "-overwrite", str(mosaic)]
                    + sorted(str(p) for p in tiles.glob("*.tif")), check=True)
@@ -137,7 +173,9 @@ def build_tid(edition: dict, year: str, work: Path) -> dict:
     palette_vrt(mosaic, paletted)
     out = work / "data" / "tid" / f"gebco-{year}" / f"gebco_{year}_tid.tif"
     out.parent.mkdir(parents=True, exist_ok=True)
-    if not out.exists():
+    cog_key = inputs_key(tid_zip=edition["sources"]["tid_zip"]["md5"],
+                         palette=[[c["value"], c["color"]] for c in CONFIG["tid_classes"]])
+    if not fresh(out, cog_key, rebuild):
         tmp = out.with_suffix(".tmp.tif")
         subprocess.run(["gdal_translate", "-q", "-of", "COG", "-a_srs", "EPSG:4326",
                         "-co", "COMPRESS=DEFLATE", "-co", "PREDICTOR=NO", "-co", "BLOCKSIZE=512",
@@ -145,6 +183,7 @@ def build_tid(edition: dict, year: str, work: Path) -> dict:
                         "-co", "NUM_THREADS=16", "-co", "STATISTICS=NO",
                         str(paletted), str(tmp)], check=True)
         tmp.rename(out)
+        mark(out, cog_key)
     check = verify_copy.compare(str(mosaic), str(out))
     if check["cells_different"]:
         sys.exit(f"TID COG differs from the tiles in {check['cells_different']} cells")
@@ -159,33 +198,47 @@ def build_tid(edition: dict, year: str, work: Path) -> dict:
             "value_counts": {str(k): v for k, v in sorted(check["value_counts"].items())}}
 
 
-def elevation(edition: dict, year: str, work: Path) -> dict:
+def elevation(edition: dict, year: str, work: Path, rebuild: bool = False) -> dict:
     src = work / "src" / year
     zinfo = edition["sources"]["elevation_zip"]
+    want = edition["sources"]["elevation_nc"]
     nc = src / zinfo["member"]
-    if not nc.exists():
+    if not (nc.exists() and nc.stat().st_size == want["size"] and md5_of(nc) == want["md5"]):
         with zipfile.ZipFile(src / Path(zinfo["path"]).name) as zf:
             zf.extract(zinfo["member"], src)
-    want = edition["sources"]["elevation_nc"]
-    if nc.stat().st_size != want["size"] or md5_of(nc) != want["md5"]:
-        sys.exit(f"{nc.name} does not match CEDA's listing")
+        if nc.stat().st_size != want["size"] or md5_of(nc) != want["md5"]:
+            sys.exit(f"{nc.name} does not match CEDA's listing")
     reference = f"NETCDF:{nc}:elevation"
     copy_url = edition.get("elevation_copy") or ""
+    etag = None
     if copy_url:
-        local = src / "elevation-copy.tif"
-        if not local.exists():
-            subprocess.run(["curl", "-sS", "--fail", "-A", USER_AGENT, "-o", str(local), copy_url],
-                           check=True)
+        # The copy is reused only when it is the object the copy URL serves now
+        # (same ETag and size as when it was downloaded).
+        remote = copy_head(copy_url)
+        etag = remote["etag"]
+        target = src / "elevation-copy.tif"
+        key = inputs_key(url=copy_url, **remote)
+        if not (fresh(target, key, rebuild) and target.stat().st_size == remote["size"]):
+            tmp = target.with_suffix(".part")
+            subprocess.run(["curl", "-sS", "--fail", "-L", "-A", USER_AGENT, "-o", str(tmp),
+                            copy_url], check=True)
+            if tmp.stat().st_size != remote["size"]:
+                sys.exit(f"{copy_url}: got {tmp.stat().st_size} bytes, HEAD said {remote['size']}")
+            tmp.rename(target)
+            mark(target, key)
         href, hosted = copy_url, False
-        target = local
     else:
         target = work / "data" / "elevation" / f"gebco-{year}" / f"gebco_{year}_elevation.tif"
         target.parent.mkdir(parents=True, exist_ok=True)
-        if not target.exists():
+        key = inputs_key(elevation_nc=want["md5"])
+        if not fresh(target, key, rebuild):
+            tmp = target.with_suffix(".tmp.tif")
             subprocess.run(["gdal_translate", "-q", "-of", "COG", "-a_srs", "EPSG:4326",
                             "-co", "COMPRESS=DEFLATE", "-co", "PREDICTOR=2", "-co", "BLOCKSIZE=512",
                             "-co", "OVERVIEW_RESAMPLING=AVERAGE", "-co", "BIGTIFF=YES",
-                            "-co", "NUM_THREADS=16", reference, str(target)], check=True)
+                            "-co", "NUM_THREADS=16", reference, str(tmp)], check=True)
+            tmp.rename(target)
+            mark(target, key)
         href, hosted = None, True
     check = verify_copy.compare(reference, str(target))
     if check["cells_different"]:
@@ -195,25 +248,60 @@ def elevation(edition: dict, year: str, work: Path) -> dict:
     record = {"href": href, "hosted": hosted, "size": target.stat().st_size,
               "checksum": checksum, "md5": md5, "header": gdal_header(str(target)),
               "cells": check["cells_compared"], "statistics": stats,
-              "below_sea_level_cells": sum(c for v, c in check["value_counts"].items() if v < 0)}
+              "below_sea_level_cells": sum(c for v, c in check["value_counts"].items() if v < 0),
+              "lowest": check["lowest"]}
     if hosted:
         record["path"] = str(target.relative_to(work / "data"))
     else:
-        record["etag"] = copy_etag(copy_url)
-    return record
+        after = copy_head(copy_url)
+        if after["etag"] != etag or after["size"] != record["size"]:
+            sys.exit(f"{copy_url} changed while it was being compared; run again")
+        record["etag"] = etag
+    return record, target
 
 
-def copy_etag(url: str) -> str:
-    """The ETag of the linked copy, which tools/check_upstream.py watches."""
+def copy_head(url: str) -> dict:
+    """The size and ETag of the linked copy, which tools/check_upstream.py watches."""
     req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=60) as resp:
-        return (resp.headers.get("ETag") or "").strip('"')
+        return {"size": int(resp.headers["Content-Length"]),
+                "etag": (resp.headers.get("ETag") or "").strip('"')}
+
+
+# Windows the docs read. The bounds are fixed; the numbers come from the data.
+TOKYO = (138.0, 33.0, 141.0, 36.0)
+GULF = (-98.0, 18.0, -80.0, 31.0)
+MEASURED = list(range(10, 18))
+
+
+def samples(elevation_path: Path, tid_path: Path, lowest: dict) -> dict:
+    """The values the documentation recipes print, measured on the local files."""
+    import numpy as np
+    import rasterio
+    from rasterio.windows import from_bounds
+
+    with rasterio.open(elevation_path) as src:
+        lon, lat = src.xy(lowest["row"], lowest["col"])
+        z = src.read(1, window=from_bounds(*TOKYO, src.transform))
+    with rasterio.open(tid_path) as src:
+        deepest_tid = int(next(src.sample([(lon, lat)]))[0])
+        tid = src.read(1, window=from_bounds(*GULF, src.transform))
+    measured = np.isin(tid, MEASURED).sum() / (tid != 0).sum()
+    return {
+        "deepest": {"lon": round(lon, 6), "lat": round(lat, 6), "value": lowest["value"],
+                    "tid": deepest_tid},
+        "tokyo": {"bounds": list(TOKYO), "shape": list(z.shape), "min": int(z.min()),
+                  "max": int(z.max())},
+        "gulf_measured_pct": {"bounds": list(GULF), "value": round(float(measured) * 100, 1)},
+    }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--year", required=True)
     parser.add_argument("--work", type=Path, default=DEFAULT_WORK)
+    parser.add_argument("--rebuild", action="store_true",
+                        help="rebuild every derived file even when its inputs are unchanged")
     args = parser.parse_args()
     edition = CONFIG["editions"].get(args.year)
     if not edition:
@@ -222,9 +310,14 @@ def main() -> int:
     for key in ("tid_zip", "elevation_zip", "documentation", "terms_of_use", "contributors"):
         info = edition["sources"][key]
         download(ceda_url(edition, key), src / Path(info["path"]).name, info["size"], info["md5"])
+    tid = build_tid(edition, args.year, args.work, args.rebuild)
+    elev, elev_path = elevation(edition, args.year, args.work, args.rebuild)
+    lowest = elev.pop("lowest")
     state = {"year": args.year, "built": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-             "tid": build_tid(edition, args.year, args.work),
-             "elevation": elevation(edition, args.year, args.work)}
+             "sources": {k: {"size": v["size"], "md5": v["md5"]}
+                         for k, v in edition["sources"].items()},
+             "tid": tid, "elevation": elev,
+             "samples": samples(elev_path, args.work / "data" / tid["path"], lowest)}
     out = args.work / "state" / "state.json"
     whole = json.loads(out.read_text()) if out.exists() else {"editions": {}}
     whole["editions"].setdefault(args.year, {}).update(state)

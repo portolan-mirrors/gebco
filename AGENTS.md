@@ -58,7 +58,9 @@ published, never committed. The two `thumbnail.png` files are committed
 
 ### State
 
-`work/state/state.json` records, per edition, the TID COG (size, MD5, header,
+`work/state/state.json` records, per edition, the CEDA sources it was built
+from (size and MD5; the weekly check compares CEDA's listing with these), the
+TID COG (size, MD5, header,
 the cell count of every code), the linked elevation COG (size, MD5, ETag,
 header, statistics, the cell comparison) and the pictures. It is published at
 `sync/state.json`. `tools/build_catalog.py --from-published` rebuilds the tree
@@ -97,8 +99,12 @@ GDAL, about 30 GB of disk and 60 GB of memory:
    their colour from the `GEBCO_LATEST_TID_2` WMS layer.
 2. `python tools/convert.py --year <year>`: downloads from CEDA one file at a
    time (MD5 checked), builds the TID COG and compares it with the tiles, and
-   compares the elevation COG with the netCDF, cell by cell. CEDA is a shared
-   archive: never parallelize the downloads.
+   compares the elevation COG with the netCDF, cell by cell, and measures the
+   numbers the docs print (`samples`). CEDA is a shared archive: never
+   parallelize the downloads. Each derived file has an `<file>.inputs` sidecar
+   naming what it was made from (source MD5, palette, the linked copy's ETag),
+   so a replaced source rebuilds what depends on it; `--rebuild` forces it.
+   The same applies to `tools/make_visuals.py`.
 3. `python tools/make_visuals.py --year <year>` (about 5 minutes on 10 cores;
    run it under `systemd-run --user -p MemoryMax=60G`).
 4. `python tools/build_catalog.py`, then `python tests/run_all.py`.

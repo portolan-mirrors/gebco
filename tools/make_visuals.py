@@ -14,7 +14,10 @@
   Mariana trenches; `tid/thumbnail.png`: a 3:2 crop of the North Atlantic.
 
 Reads the verified elevation COG and the TID COG that tools/convert.py
-recorded in `<work>/state/state.json`, and adds the pictures to it.
+recorded in `<work>/state/state.json`, and adds the pictures to it, each with
+the MD5 of the data it was drawn from. A picture is redrawn when its
+`<file>.inputs` sidecar (data MD5, colour stops, sun) differs, or with
+`--rebuild`. The thumbnails are drawn for the newest edition only.
 """
 from __future__ import annotations
 
@@ -32,7 +35,7 @@ from PIL import Image
 from rasterio.windows import Window
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from convert import CONFIG, DEFAULT_WORK, gdal_header, multihash_sha256  # noqa: E402
+from convert import CONFIG, DEFAULT_WORK, fresh, gdal_header, inputs_key, mark, multihash_sha256  # noqa: E402
 
 STRIPE = 512
 CELL = 1 / 240                      # 15 arc-seconds, in degrees
@@ -143,10 +146,16 @@ def thumbnails(visual: Path, tid: Path, elev_png: Path, tid_png: Path) -> None:
     Image.fromarray(canvas.astype(np.uint8)).save(tid_png, optimize=True)
 
 
-def record(path: Path, data: Path) -> dict:
+def record(path: Path, data: Path, source_md5: str) -> dict:
     checksum, md5 = multihash_sha256(path)
     return {"path": str(path.relative_to(data)), "size": path.stat().st_size, "checksum": checksum,
-            "md5": md5, "header": gdal_header(str(path))}
+            "md5": md5, "header": gdal_header(str(path)), "source_md5": source_md5}
+
+
+def visual_key(elevation_md5: str) -> str:
+    """What the elevation picture depends on: the data and the drawing parameters."""
+    return inputs_key(elevation=elevation_md5, stops=CONFIG["elevation_stops"],
+                      sun=[SUN_AZIMUTH, SUN_ALTITUDE, EXAGGERATION])
 
 
 def main() -> int:
@@ -156,6 +165,8 @@ def main() -> int:
     parser.add_argument("--scratch", type=Path, default=None,
                         help="where the uncompressed intermediate goes (default <work>/src)")
     parser.add_argument("--workers", type=int, default=16)
+    parser.add_argument("--rebuild", action="store_true",
+                        help="redraw every picture even when its inputs are unchanged")
     args = parser.parse_args()
     state_path = args.work / "state" / "state.json"
     whole = json.loads(state_path.read_text())
@@ -169,15 +180,20 @@ def main() -> int:
     item_dir = data / "elevation" / f"gebco-{args.year}"
     item_dir.mkdir(parents=True, exist_ok=True)
     visual = item_dir / f"gebco_{args.year}_elevation_visual.tif"
-    if not visual.exists():
+    vkey = visual_key(state["elevation"]["md5"])
+    tkey = inputs_key(tid=state["tid"]["md5"])
+    if not fresh(visual, vkey, args.rebuild):
         build_visual(elevation, visual, args.scratch or args.work / "src", args.workers)
+        mark(visual, vkey)
     pictures = {}
     elev_ov = data / "elevation" / f"overview-{args.year}.tif"
     tid_ov = data / "tid" / f"overview-{args.year}.tif"
-    if not elev_ov.exists():
+    if not fresh(elev_ov, vkey, args.rebuild):
         overview(visual, elev_ov, "average", ["-co", "COMPRESS=WEBP", "-co", "QUALITY=90"])
-    if not tid_ov.exists():
+        mark(elev_ov, vkey)
+    if not fresh(tid_ov, tkey, args.rebuild):
         overview(tid, tid_ov, "mode", ["-co", "COMPRESS=DEFLATE"])
+        mark(tid_ov, tkey)
     repo = Path(__file__).resolve().parent.parent / "catalog"
     elev_png, tid_png = repo / "elevation" / "thumbnail.png", repo / "tid" / "thumbnail.png"
     elev_png.parent.mkdir(parents=True, exist_ok=True)
@@ -185,9 +201,9 @@ def main() -> int:
     # The collection thumbnails show the newest edition only.
     if args.year == max(whole["editions"]):
         thumbnails(visual, tid, elev_png, tid_png)
-    pictures["elevation_visual"] = record(visual, data)
-    pictures["elevation_overview"] = record(elev_ov, data)
-    pictures["tid_overview"] = record(tid_ov, data)
+    pictures["elevation_visual"] = record(visual, data, state["elevation"]["md5"])
+    pictures["elevation_overview"] = record(elev_ov, data, state["elevation"]["md5"])
+    pictures["tid_overview"] = record(tid_ov, data, state["tid"]["md5"])
     state["visuals"] = pictures
     state_path.write_text(json.dumps(whole, indent=1) + "\n")
     print(json.dumps({k: (v["path"], v["size"]) for k, v in pictures.items()}, indent=1))

@@ -22,7 +22,10 @@ def check(ok, what):
 years = sorted(cu.CONFIG["editions"])
 STATE = {"editions": {y: {"elevation": {"hosted": False,
                                         "href": cu.CONFIG["editions"][y]["elevation_copy"],
-                                        "size": 100, "etag": f"etag-{y}"}} for y in years}}
+                                        "size": 100, "etag": f"etag-{y}"},
+                          "sources": {k: {"size": v["size"], "md5": v["md5"]}
+                                      for k, v in cu.CONFIG["editions"][y]["sources"].items()}}
+                     for y in years}}
 
 
 def fake_listings(config, extra_years=(), drop=None, change=None):
@@ -80,6 +83,16 @@ r = cu.compare(STATE, fake_listings(cu.CONFIG, drop=(years[-1], "elevation_nc"))
 check(len(r["missing"]) == 1 and r["missing"][0]["file"].endswith(".nc"), "a removed file is reported")
 r = cu.compare(STATE, fake_listings(cu.CONFIG), heads(changed=years[-1]))
 check(len(r["changed"]) == 1 and "etag" in r["changed"][0]["diffs"], "a replaced linked COG is reported")
+# tools/gebco.json edited before the rebuild: the listing still differs from
+# what the published state was built from.
+edited = copy.deepcopy(cu.CONFIG)
+edited["editions"][years[-1]]["sources"]["tid_zip"]["md5"] = "f" * 32
+saved = cu.CONFIG
+cu.CONFIG = edited
+r = cu.compare(STATE, fake_listings(edited, change=(years[-1], "tid_zip")), heads())
+cu.CONFIG = saved
+check(len(r["changed"]) == 1 and r["changed"][0]["file"].endswith("tid_geotiff.zip"),
+      "a config edited ahead of the rebuild does not hide the change")
 gone = copy.deepcopy(STATE)
 r = cu.compare(gone, fake_listings(cu.CONFIG), lambda url: None)
 check(len(r["missing"]) == len(years), "a linked COG that answers 404 is reported")

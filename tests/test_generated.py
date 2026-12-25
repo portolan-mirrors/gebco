@@ -133,6 +133,40 @@ broken["editions"]["1999"] = broken["editions"][year]
 if not any("1999" in p for p in state_problems(broken)):
     failures.append("state_problems accepts an edition missing from tools/gebco.json")
 
+broken = copy.deepcopy(state)
+broken["editions"][year]["visuals"]["elevation_visual"]["source_md5"] = "0" * 32
+if not any("drawn from other data" in p for p in state_problems(broken)):
+    failures.append("state_problems accepts a picture drawn from other data")
+broken = copy.deepcopy(state)
+broken["editions"][year]["sources"]["tid_zip"]["md5"] = "0" * 32
+if not any("differ from the ones built" in p for p in state_problems(broken)):
+    failures.append("state_problems accepts sources other than tools/gebco.json's")
+
+# Styles: one default per collection, and the TID relief style over the visual.
+for cid, want in (("elevation", {"style-default"}), ("tid", {"style-default", "style-relief"})):
+    coll = json.loads((CATALOG / cid / "collection.json").read_text())
+    styles = {k: a for k, a in coll["assets"].items() if "style" in a.get("roles", [])}
+    if set(styles) != want:
+        failures.append(f"{cid}: styles {sorted(styles)}, expected {sorted(want)}")
+    if [k for k, a in styles.items() if "default" in a["roles"]] != ["style-default"]:
+        failures.append(f"{cid}: not exactly one default style")
+    for k, a in styles.items():
+        if not (CATALOG / cid / a["href"]).exists():
+            failures.append(f"{cid}: {k} -> {a['href']} does not exist")
+
+# The documented outputs are the measured samples of the newest edition.
+s = state["editions"][year]["samples"]
+readme = (CATALOG / "elevation" / "README.md").read_text()
+agents = (CATALOG / "elevation" / "AGENTS.md").read_text()
+tid_agents = (CATALOG / "tid" / "AGENTS.md").read_text()
+if f"```text\n{s['deepest']['value']}\n```" not in readme:
+    failures.append("the elevation README does not print the measured deepest value")
+t = s["tokyo"]
+if f"({t['shape'][0]}, {t['shape'][1]}) {t['min']} {t['max']}" not in agents:
+    failures.append("the elevation agent guide does not print the measured window")
+if f"```text\n{s['gulf_measured_pct']['value']}\n```" not in tid_agents:
+    failures.append("the TID agent guide does not print the measured share")
+
 if failures:
     print("\n".join(f"FAIL {f}" for f in failures))
     sys.exit(1)

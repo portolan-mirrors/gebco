@@ -58,6 +58,20 @@ def elevation_href(b) -> str:
     return bc.url(e["path"]) if e["hosted"] else e["href"]
 
 
+def _hosted(b) -> bool:
+    return b.editions[b.latest]["elevation"]["hosted"]
+
+
+def _samples(b) -> dict:
+    return b.editions[b.latest]["samples"]
+
+
+def _elevation_origin(b) -> str:
+    if _hosted(b):
+        return "a Cloud Optimized GeoTIFF this mirror built from BODC's netCDF and compared with it cell by cell"
+    return "a Cloud Optimized GeoTIFF that this mirror checked cell by cell against BODC's netCDF"
+
+
 # --------------------------------------------------------------- descriptions
 
 def root_description(b) -> str:
@@ -68,8 +82,8 @@ def root_description(b) -> str:
         "Identifier (TID) grid that records what each cell is based on, from the General "
         "Bathymetric Chart of the Oceans (GEBCO), a joint IHO and IOC-UNESCO project. One item "
         f"per yearly edition; the current one is the {ed['title']} ({ed['release']}). The "
-        "elevation links a Cloud Optimized GeoTIFF that this mirror checked cell by cell "
-        "against BODC's netCDF; the TID grid and the pictures are hosted here. Public domain, "
+        f"elevation {'is' if _hosted(b) else 'links'} {_elevation_origin(b)}; the TID grid and "
+        "the pictures are hosted here. Public domain, "
         "with attribution requested. Not for navigation. See the [agent guide](AGENTS.md).")
 
 
@@ -80,10 +94,13 @@ def elevation_description(b) -> str:
         f"Elevation relative to mean sea level, in metres, for every 15 arc-second cell of the "
         f"globe: negative values are ocean depths, positive values land and ice-surface heights. "
         f"In the {ed['title']} the values run from {st['minimum']:,} m to {st['maximum']:,} m. "
-        "Each item is one yearly edition with three assets: `data`, the Int16 Cloud Optimized "
-        "GeoTIFF (a copy on Source Cooperative, compared cell by cell with BODC's netCDF), "
-        "`visual`, a coloured and hill-shaded picture at full resolution for web maps, and "
-        "`source-netcdf`, BODC's original. `items.parquet` indexes the editions. "
+        "Each item is one yearly edition: `data`, the Int16 Cloud Optimized "
+        f"GeoTIFF ({'built by this mirror from' if _hosted(b) else 'a copy on Source Cooperative, compared cell by cell with'} "
+        "BODC's netCDF), "
+        "`visual`, a coloured and hill-shaded picture at full resolution for web maps, "
+        "`source-netcdf`, BODC's original, and GEBCO's documentation and terms of use and "
+        "BODC's dataset metadata record (`documentation`, `terms-of-use`, `contributors`). "
+        "`items.parquet` indexes the editions. "
         f"{bc.NOT_FOR_NAVIGATION} See the [agent guide](AGENTS.md).")
 
 
@@ -129,13 +146,25 @@ Cite ([the {ed['title']} page]({ed['release_page']})):
 """
 
 
+def terms_pointer(b) -> str:
+    ed = _edition(b)
+    return f"""## License and citation
+
+Public domain under GEBCO's [terms of use]({bc.TERMS_URL}), with attribution requested;
+the [catalog README](../README.md#license-and-terms) quotes the terms and explains the STAC
+`license` value. Cite ([the {ed['title']} page]({ed['release_page']})):
+
+> {ed['citation']}
+"""
+
+
 def sync_section() -> str:
     return f"""## How this mirror stays current
 
 GEBCO releases a new global grid every year (the {_first_release()} edition came out in
 {_first_release_month()}). A weekly GitHub Actions job in the [source repository]({bc.REPO})
-reads CEDA's JSON listing of `bodc/gebco/global/` and the size and MD5 of every file the
-current edition uses, and the ETag of the linked elevation COG. Nothing is downloaded when
+reads CEDA's JSON listing of `bodc/gebco/global/`, the size and MD5 of every file of every
+mirrored edition, and the ETag of each linked elevation COG. Nothing is downloaded when
 nothing changed. A new `gebco_<year>` folder, or a changed file, opens an issue that names the
 change; the rebuild is the documented `tools/convert.py`, `tools/make_visuals.py`,
 `tools/build_catalog.py` sequence (see the repository's AGENTS.md), and a new edition becomes
@@ -158,7 +187,8 @@ def limits_section() -> str:
 - **Resolution is not accuracy.** GEBCO: "The GEBCO Grid is based on bathymetric data from
   many different sources of varying quality and coverage" and "the resolution of The GEBCO
   Grid may be significantly different to that of the resolution of the underlying measured
-  data." The `tid` collection says which cells rest on measurements.
+  data." GEBCO publishes no per-cell uncertainty; the [TID grid](../tid/README.md) says which
+  cells rest on measurements, which is the closest proxy.
 - **Vertical datum.** GEBCO assumes all sources refer to mean sea level, but "in some shallow
   water areas, the grids include data from sources having a vertical datum other than mean
   sea level" ([GEBCO]({bc.GRID_PAGE})).
@@ -171,6 +201,21 @@ def limits_section() -> str:
 """
 
 
+def tid_limits_section() -> str:
+    return f"""## Use and limits
+
+- **A source type, not an accuracy.** A code says what kind of data a cell is based on, not
+  how good that data is. GEBCO publishes no per-cell uncertainty, and the TID grid does not
+  say when or by whom a cell was surveyed.
+- **Overviews take the majority.** The COG's internal overviews and the collection overview
+  are mode-resampled, so sparse tracklines (10, 11) vanish at small scales and counts from a
+  coarse level are biased. Read the full-resolution level to count cells.
+- **Measured is a share of the ocean.** Land is code 0; divide by the non-land cells, as the
+  agent guide's recipe does, for the measured share of the sea floor.
+- **Not for navigation.** GEBCO's disclaimer: "{bc.NOT_FOR_NAVIGATION}"
+"""
+
+
 # ------------------------------------------------------------- elevation docs
 
 def stops_table() -> str:
@@ -180,22 +225,28 @@ def stops_table() -> str:
     return "\n".join(rows)
 
 
+def _deepest(b) -> tuple[str, str, int]:
+    d = _samples(b)["deepest"]
+    return f"{d['lon']}", f"{d['lat']}", d["value"]
+
+
 def point_recipe(b) -> str:
     href = elevation_href(b)
+    lon, lat, value = _deepest(b)
     return f"""```bash
-gdallocationinfo -valonly -wgs84 /vsicurl/{href} 142.20625 11.335417
-# -10931
+gdallocationinfo -valonly -wgs84 /vsicurl/{href} {lon} {lat}
+# {value}
 ```
 
 ```python
 import rasterio
 with rasterio.open("{href}") as src:
-    print(next(src.sample([(142.20625, 11.335417)]))[0])
+    print(next(src.sample([({lon}, {lat})]))[0])
 ```
 
 <!-- output -->
 ```text
--10931
+{value}
 ```"""
 
 
@@ -206,6 +257,16 @@ SELECT id, datetime, assets.data.href AS cog, assets.data."file:size" AS bytes
 FROM read_parquet('{bc.url(f'{coll}/items.parquet')}')
 ORDER BY datetime DESC;
 ```"""
+
+
+def _elevation_copy_prose(e: dict) -> str:
+    if e["hosted"]:
+        return (f"This mirror wrote the `data` COG from BODC's netCDF (the file whose MD5 CEDA "
+                f"lists) and compared all {e['cells']:,} cells of it with the netCDF: 0 differ.")
+    return (f"The `data` COG is not copied: the Australian Antarctic Division already publishes "
+            f"it on Source\nCooperative ([conversion scripts]({bc.AAD_REPO})), and it answers "
+            f"cross-origin range requests.\nThis mirror compared all {e['cells']:,} cells of it "
+            f"with BODC's netCDF (the file whose MD5\nCEDA lists) and found 0 differences.")
 
 
 def elevation_readme(b) -> str:
@@ -229,14 +290,12 @@ version {ed['srtm15_version']} augmented with the Seabed 2030 regional centres' 
 
 | Asset | What | Size | Host |
 |---|---|---:|---|
-| `data` | Elevation, Int16 metres, COG | {e['size'] / 1e9:.2f} GB | [Australian Antarctic Division on Source Cooperative]({bc.AAD_PRODUCT}) |
+| `data` | Elevation, Int16 metres, COG | {e['size'] / 1e9:.2f} GB | {'this mirror' if e['hosted'] else f'[Australian Antarctic Division on Source Cooperative]({bc.AAD_PRODUCT})'} |
 | `visual` | Coloured, hill-shaded picture, RGB WebP COG, full resolution | {v['size'] / 1e9:.2f} GB | this mirror |
 | `source-netcdf` | BODC's original netCDF | {bc.CONFIG['editions'][b.latest]['sources']['elevation_nc']['size'] / 1e9:.2f} GB | CEDA |
+| `documentation`, `terms-of-use`, `contributors` | GEBCO's grid documentation and terms (PDF), and BODC's dataset metadata record: authors, organisations, contributors, abstract (CSV) | under 1 MB | CEDA |
 
-The `data` COG is not copied: the Australian Antarctic Division already publishes it on Source
-Cooperative ([conversion scripts]({bc.AAD_REPO})), and it answers cross-origin range requests.
-This mirror compared all {e['cells']:,} cells of it with BODC's netCDF (the file whose MD5
-CEDA lists) and found 0 differences.
+{_elevation_copy_prose(e)}
 
 Values in the {ed['title']} (derived, over every cell): minimum {st['minimum']:,} m, maximum
 {st['maximum']:,} m, mean {st['mean']:,} m; {below:.1f} % of cells are below 0 m. Nodata is
@@ -244,8 +303,9 @@ Values in the {ed['title']} (derived, over every cell): minimum {st['minimum']:,
 
 ## Quickstart: depth at a point
 
-The deepest cell of the {ed['title']} is in the Challenger Deep of the Mariana Trench, at
-142.20625 E, 11.335417 N. Its value in the linked COG and in BODC's netCDF is -10,931 m:
+The deepest cell of the {ed['title']} (the lowest value over every cell) is at
+{_deepest(b)[0]} E, {_deepest(b)[1]} N, in the Challenger Deep of the Mariana Trench. Its value
+in the `data` COG and in BODC's netCDF is {_deepest(b)[2]:,} m:
 
 {point_recipe(b)}
 
@@ -263,13 +323,24 @@ grid, so the stops are this mirror's), times a hillshade (sun at 315 degrees, 45
 {stops_table()}
 
 {limits_section()}
-{terms_section(b)}
+{terms_pointer(b)}
 ## Related
 
 - [TID grid](../tid/README.md): what each cell is based on.
 - [Copernicus DEM GLO-30]({bc.COPDEM}): land only, 30 m.
 
-{sync_section()}"""
+New editions are added as new items; the [catalog README](../README.md#how-this-mirror-stays-current)
+says how the mirror watches for them.
+"""
+
+
+def _bounds(bounds: list[float]) -> str:
+    return ", ".join(f"{v:.1f}" for v in bounds)
+
+
+def _tokyo_output(b) -> str:
+    t = _samples(b)["tokyo"]
+    return f"({t['shape'][0]}, {t['shape'][1]}) {t['min']} {t['max']}"
 
 
 def elevation_agents(b) -> str:
@@ -293,7 +364,7 @@ def elevation_agents(b) -> str:
 
 ## Recipes (run against the published files)
 
-Depth at the Challenger Deep, -10931:
+Depth at the deepest cell, {_deepest(b)[2]}:
 
 {point_recipe(b)}
 
@@ -303,14 +374,14 @@ A window (Tokyo Bay to the Izu Islands) as a NumPy array, read over HTTP:
 import rasterio
 from rasterio.windows import from_bounds
 with rasterio.open("{href}") as src:
-    win = from_bounds(138.0, 33.0, 141.0, 36.0, src.transform)
+    win = from_bounds({_bounds(_samples(b)['tokyo']['bounds'])}, src.transform)
     z = src.read(1, window=win)
 print(z.shape, int(z.min()), int(z.max()))
 ```
 
 <!-- output -->
 ```text
-(720, 720) -6094 3659
+{_tokyo_output(b)}
 ```
 
 The editions:
@@ -324,7 +395,7 @@ type of an elevation cell.
 
 ## Provenance
 
-`tools/convert.py` (downloads from CEDA, checks MD5s, compares the linked COG with BODC's
+`tools/convert.py` (downloads from CEDA, checks MD5s, compares the `data` COG with BODC's
 netCDF), `tools/make_visuals.py` and `tools/build_catalog.py` in [{bc.REPO}]({bc.REPO}).
 Citation: {ed['citation']}
 """
@@ -340,6 +411,14 @@ def tid_table(b) -> str:
         rows.append(f"| {c['value']} | {c['group']} | {c['title']}: {c['description']} | "
                     f"{colour} | {_pct(share.get(c['value'], 0.0))} |")
     return "\n".join(rows)
+
+
+def _deepest_tid_sentence(b) -> str:
+    code = _samples(b)["deepest"]["tid"]
+    c = next((c for c in bc.CONFIG["tid_classes"] if c["value"] == code), None)
+    what = c["title"].lower() if c else "not in the code table"
+    return (f"Code {code} is {what}: the source type of the deepest cell of the "
+            f"[elevation grid](../elevation/README.md).")
 
 
 def tid_readme(b) -> str:
@@ -361,6 +440,7 @@ GEBCO Grid are based on." Editions mirrored: {_years(b)}; the current one belong
 | `data` | TID codes, Byte COG with GEBCO's colours as its palette | {t['size'] / 1e6:.0f} MB | this mirror |
 | `source-geotiff` | BODC's eight GeoTIFF tiles (zip), the file converted | {bc.CONFIG['editions'][b.latest]['sources']['tid_zip']['size'] / 1e6:.0f} MB | CEDA |
 | `source-netcdf` | BODC's netCDF | {bc.CONFIG['editions'][b.latest]['sources']['tid_nc']['size'] / 1e9:.2f} GB | CEDA |
+| `documentation`, `terms-of-use`, `contributors` | GEBCO's grid documentation and terms (PDF), and BODC's dataset metadata record: authors, organisations, contributors, abstract (CSV) | under 1 MB | CEDA |
 
 BODC's tiles are uncompressed Int8 GeoTIFFs, not COGs. The mirror mosaics them into one Byte
 COG: the codes 0 to 72 and the nodata 127 are the same bytes in both types, and all
@@ -380,25 +460,25 @@ of each code; it draws codes 40 and 41 at 60 % opacity.
 ```python
 import rasterio
 with rasterio.open("{bc.url(t['path'])}") as src:
-    print(next(src.sample([(142.20625, 11.335417)]))[0])
+    print(next(src.sample([({_deepest(b)[0]}, {_deepest(b)[1]})]))[0])
 ```
 
 <!-- output -->
 ```text
-11
+{_samples(b)['deepest']['tid']}
 ```
 
-Code 11 is multibeam: the Challenger Deep cell rests on a multibeam survey.
+{_deepest_tid_sentence(b)}
 
 {items_sql('tid')}
 
-{limits_section()}
-{terms_section(b)}
+{tid_limits_section()}
+{terms_pointer(b)}
 ## Related
 
-- [Elevation](../elevation/README.md), on the same grid.
-
-{sync_section()}"""
+- [Elevation](../elevation/README.md), on the same grid. The `relief` style draws these codes
+  over its hill-shaded picture.
+"""
 
 
 def tid_agents(b) -> str:
@@ -427,14 +507,14 @@ The share of measured cells in a window (the Gulf of Mexico):
 import numpy as np, rasterio
 from rasterio.windows import from_bounds
 with rasterio.open("{href}") as src:
-    tid = src.read(1, window=from_bounds(-98, 18, -80, 31, src.transform))
+    tid = src.read(1, window=from_bounds({_bounds(_samples(b)['gulf_measured_pct']['bounds'])}, src.transform))
 measured = np.isin(tid, list(range(10, 18))).sum() / (tid != 0).sum()
 print(round(float(measured) * 100, 1))
 ```
 
 <!-- output -->
 ```text
-40.9
+{_samples(b)['gulf_measured_pct']['value']}
 ```
 
 {items_sql('tid')}
@@ -456,7 +536,6 @@ def collection_agents(coll: str, b) -> str:
 # ------------------------------------------------------------------- root docs
 
 def root_readme(b) -> str:
-    ed = _edition(b)
     return f"""# {bc.ROOT_TITLE}
 
 {_nav('catalog.json')}
@@ -472,7 +551,7 @@ This catalog makes the grid readable over HTTP, one item per edition (now {_year
 
 | Collection | What | Docs |
 |---|---|---|
-| [Elevation]({bc.browser('elevation/collection.json')}) | Int16 metres, linked COG checked against BODC's netCDF, plus a full-resolution picture | [README](elevation/README.md), [agent guide](elevation/AGENTS.md) |
+| [Elevation]({bc.browser('elevation/collection.json')}) | Int16 metres, {'COG built from' if _hosted(b) else 'linked COG checked against'} BODC's netCDF, plus a full-resolution picture | [README](elevation/README.md), [agent guide](elevation/AGENTS.md) |
 | [TID]({bc.browser('tid/collection.json')}) | Source-type codes, Byte COG with GEBCO's colours | [README](tid/README.md), [agent guide](tid/AGENTS.md) |
 
 For land at 30 m, see the [Copernicus DEM GLO-30 catalog]({bc.COPDEM}).

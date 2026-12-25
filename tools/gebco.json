@@ -47,7 +47,8 @@
           "md5": "4df7c09798d255fc70b3dcaa5f8eb116"
         }
       },
-      "elevation_copy": "https://data.source.coop/ausantarctic/gebco/GEBCO_2025.tif"
+      "elevation_copy": "https://data.source.coop/ausantarctic/gebco/GEBCO_2025.tif",
+      "author": "GEBCO Compilation Group (2025)"
     },
     "2026": {
       "title": "GEBCO_2026 Grid",
@@ -96,7 +97,8 @@
           "md5": "a6657cf970cc4ca6c36b15e96b5e9a6a"
         }
       },
-      "elevation_copy": "https://data.source.coop/ausantarctic/gebco/GEBCO_2026.tif"
+      "elevation_copy": "https://data.source.coop/ausantarctic/gebco/GEBCO_2026.tif",
+      "author": "GEBCO Bathymetric Compilation Group 2026 (2026)"
     }
   },
   "ceda_data": "https://dap.ceda.ac.uk",

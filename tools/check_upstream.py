@@ -6,7 +6,8 @@ The change signal is a handful of small JSON and HEAD requests, one at a time:
   newer than every mirrored edition is a ``newer`` edition;
 * CEDA's listing of each folder that holds a file an edition uses (the
   netCDF, the TID zip, the PDFs, the contributor CSV): a size or MD5 that
-  differs from the state is ``changed``, a file gone is ``missing``;
+  differs from the one the edition was built from (the state's ``sources``)
+  is ``changed``, a file gone is ``missing``;
 * a HEAD of each linked elevation COG: a different size or ETag is
   ``changed``. For a newer edition, it also reports whether the Australian
   Antarctic Division has published its COG yet (``GEBCO_<year>.tif``).
@@ -106,8 +107,12 @@ def compare(state: dict, fetch=get_json, head_fn=head) -> dict:
                                       "diffs": {"config": ["present", "absent"]}})
             continue
         folders: dict[str, dict[str, dict]] = {}
-        for key, want in edition["sources"].items():
-            rel = PurePosixPath(want["path"])
+        built = state["editions"][year].get("sources", {})
+        for key, source in edition["sources"].items():
+            # Compare with the size and MD5 the edition was built from (the
+            # state), not with tools/gebco.json, which may be edited first.
+            want = built.get(key, {"size": None, "md5": None})
+            rel = PurePosixPath(source["path"])
             folder = f"{edition['ceda_dir']}/{rel.parent}".rstrip("/.")
             if folder not in folders:
                 folders[folder] = listing(folder, fetch)

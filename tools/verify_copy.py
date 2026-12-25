@@ -33,15 +33,21 @@ OFFSET = 32768
 SPAN = 65536
 
 
-def _stripe(args: tuple[str, str, int, int]) -> tuple[int, int, np.ndarray]:
+def _stripe(args: tuple[str, str, int, int]) -> tuple[int, int, np.ndarray, tuple | None]:
     reference, candidate, row, rows = args
     with rasterio.open(reference) as ref, rasterio.open(candidate) as cand:
         window = Window(0, row, ref.width, rows)
         a = ref.read(1, window=window)
         b = cand.read(1, window=window)
-    diff = int(np.count_nonzero(a.astype(np.int32) != b.astype(np.int32)))
-    counts = np.bincount(b.astype(np.int32).ravel() + OFFSET, minlength=SPAN)
-    return row, diff, counts
+        nodata = cand.nodata
+    b32 = b.astype(np.int32)
+    diff = int(np.count_nonzero(a.astype(np.int32) != b32))
+    counts = np.bincount(b32.ravel() + OFFSET, minlength=SPAN)
+    valid = b32 if nodata is None else np.where(b32 == int(nodata), np.iinfo(np.int32).max, b32)
+    flat = int(np.argmin(valid))
+    r, c = divmod(flat, b.shape[1])
+    lowest = None if valid[r, c] == np.iinfo(np.int32).max else (int(valid[r, c]), row + r, c)
+    return row, diff, counts, lowest
 
 
 def check_grids(reference: str, candidate: str) -> dict:
@@ -56,22 +62,28 @@ def check_grids(reference: str, candidate: str) -> dict:
                 "dtype": cand.dtypes[0]}
 
 
-def compare(reference: str, candidate: str, workers: int = 16) -> dict:
-    """Cell-by-cell comparison. Returns the grid, the diff count and value counts."""
+def compare(reference: str, candidate: str, workers: int = 16,
+            stripe_rows: int = STRIPE_ROWS) -> dict:
+    """Cell-by-cell comparison. Returns the grid, the diff count, the value counts
+    and the lowest valid cell (value, row, column; the first in row order)."""
     grid = check_grids(reference, candidate)
-    jobs = [(reference, candidate, row, min(STRIPE_ROWS, grid["height"] - row))
-            for row in range(0, grid["height"], STRIPE_ROWS)]
+    jobs = [(reference, candidate, row, min(stripe_rows, grid["height"] - row))
+            for row in range(0, grid["height"], stripe_rows)]
     total = np.zeros(SPAN, dtype=np.int64)
     diffs = 0
+    lowest = None
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        for row, diff, counts in pool.map(_stripe, jobs, chunksize=1):
+        for row, diff, counts, low in pool.map(_stripe, jobs, chunksize=1):
             diffs += diff
             total += counts
+            if low is not None and (lowest is None or low[0] < lowest[0]):
+                lowest = low
             if diff:
                 print(f"stripe at row {row}: {diff} cells differ", file=sys.stderr)
     values = {int(v - OFFSET): int(c) for v, c in enumerate(total) if c}
     return {"grid": grid, "cells_compared": int(total.sum()), "cells_different": diffs,
-            "value_counts": values}
+            "value_counts": values,
+            "lowest": None if lowest is None else dict(zip(("value", "row", "col"), lowest))}
 
 
 def summarize(values: dict[int, int], nodata) -> dict:
