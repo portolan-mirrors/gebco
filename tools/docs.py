@@ -576,8 +576,7 @@ Both collections have an `items.parquet` index:
 
 {items_sql('elevation')}
 
-{bc.NOT_FOR_NAVIGATION} The grid is public domain; GEBCO asks for attribution (see the
-[README](README.md)).
+{bc.NOT_FOR_NAVIGATION} Terms and citation: [README](README.md#license-and-terms).
 
 Provenance: `tools/convert.py`, `tools/make_visuals.py` and `tools/build_catalog.py` in
 [{bc.REPO}]({bc.REPO}).

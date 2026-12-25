@@ -18,8 +18,7 @@ FROM read_parquet('https://data.source.coop/portolan-mirrors/gebco/elevation/ite
 ORDER BY datetime DESC;
 ```
 
-The GEBCO Grid should NOT be used for navigation or for any other purpose involving safety at sea. The grid is public domain; GEBCO asks for attribution (see the
-[README](README.md)).
+The GEBCO Grid should NOT be used for navigation or for any other purpose involving safety at sea. Terms and citation: [README](README.md#license-and-terms).
 
 Provenance: `tools/convert.py`, `tools/make_visuals.py` and `tools/build_catalog.py` in
 [https://github.com/portolan-mirrors/gebco](https://github.com/portolan-mirrors/gebco).
