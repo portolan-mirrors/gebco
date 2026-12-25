@@ -20,7 +20,7 @@ The share of measured cells in a window (the Gulf of Mexico):
 import numpy as np, rasterio
 from rasterio.windows import from_bounds
 with rasterio.open("https://data.source.coop/portolan-mirrors/gebco/tid/gebco-2026/gebco_2026_tid.tif") as src:
-    tid = src.read(1, window=from_bounds(-98, 18, -80, 31, src.transform))
+    tid = src.read(1, window=from_bounds(-98.0, 18.0, -80.0, 31.0, src.transform))
 measured = np.isin(tid, list(range(10, 18))).sum() / (tid != 0).sum()
 print(round(float(measured) * 100, 1))
 ```

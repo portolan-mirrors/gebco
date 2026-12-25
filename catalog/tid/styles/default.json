@@ -3,7 +3,7 @@
   "name": "GEBCO_2026 TID, source data types",
   "metadata": {
     "description": "Which cells rest on measurements and which on prediction or interpolation.",
-    "portolan:description": "The GEBCO_2026 TID COG drawn with its embedded palette, GEBCO's own TID colours (`portolan:legend`), over a light basemap. Cells predicted from satellite gravity (40) and interpolated (41) are pale greys, so the measured tracks and surveys stand out. Needs maplibre-cog-protocol for cog:// sources.",
+    "portolan:description": "The GEBCO_2026 TID COG drawn with its embedded palette, GEBCO's own TID colours (`portolan:legend`), over a light basemap. Cells predicted from satellite gravity (40) are light grey and interpolated cells (41) muted teal, so the measured tracks and surveys stand out. GEBCO's own map draws 40 and 41 at 60 % opacity; a TIFF palette cannot hold opacity, so this style draws them solid (the item's `tid` render and the thumbnail apply the 60 %). Needs maplibre-cog-protocol for cog:// sources.",
     "portolan:legend": [
       {
         "value": 0,
@@ -125,7 +125,7 @@
       "type": "raster",
       "tileSize": 256,
       "url": "cog://https://data.source.coop/portolan-mirrors/gebco/tid/gebco-2026/gebco_2026_tid.tif",
-      "attribution": "GEBCO Compilation Group (2026), GEBCO_2026 Grid"
+      "attribution": "GEBCO Bathymetric Compilation Group 2026 (2026), GEBCO_2026 Grid"
     }
   },
   "layers": [

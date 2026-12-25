@@ -45,8 +45,8 @@ Cite ([the GEBCO_2026 Grid page](https://www.gebco.net/data-products-gridded-bat
 
 GEBCO releases a new global grid every year (the 2026 edition came out in
 April 2026). A weekly GitHub Actions job in the [source repository](https://github.com/portolan-mirrors/gebco)
-reads CEDA's JSON listing of `bodc/gebco/global/` and the size and MD5 of every file the
-current edition uses, and the ETag of the linked elevation COG. Nothing is downloaded when
+reads CEDA's JSON listing of `bodc/gebco/global/`, the size and MD5 of every file of every
+mirrored edition, and the ETag of each linked elevation COG. Nothing is downloaded when
 nothing changed. A new `gebco_<year>` folder, or a changed file, opens an issue that names the
 change; the rebuild is the documented `tools/convert.py`, `tools/make_visuals.py`,
 `tools/build_catalog.py` sequence (see the repository's AGENTS.md), and a new edition becomes

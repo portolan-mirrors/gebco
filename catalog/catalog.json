@@ -7,7 +7,7 @@
   "id": "gebco",
   "title": "GEBCO global bathymetry and land elevation grids",
   "description": "The GEBCO global grid: elevation of the ocean floor and the land in metres on a 15 arc-second grid (86,400 x 43,200 cells, about 460 m at the equator), and the Type Identifier (TID) grid that records what each cell is based on, from the General Bathymetric Chart of the Oceans (GEBCO), a joint IHO and IOC-UNESCO project. One item per yearly edition; the current one is the GEBCO_2026 Grid (April 2026). The elevation links a Cloud Optimized GeoTIFF that this mirror checked cell by cell against BODC's netCDF; the TID grid and the pictures are hosted here. Public domain, with attribution requested. Not for navigation. See the [agent guide](AGENTS.md).",
-  "updated": "2026-12-25T21:54:46Z",
+  "updated": "2026-12-25T22:27:59Z",
   "links": [
     {
       "rel": "root",
@@ -49,6 +49,12 @@
       "href": "https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use",
       "type": "text/html",
       "title": "Terms of use for the GEBCO Grid (public domain, attribution requested)"
+    },
+    {
+      "rel": "icon",
+      "href": "./_assets/logo.png",
+      "type": "image/png",
+      "title": "Portolan Mirrors logo (the host's)"
     },
     {
       "rel": "via",

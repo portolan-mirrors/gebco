@@ -89,7 +89,7 @@
       ]
     }
   },
-  "updated": "2026-12-25T21:54:46Z",
+  "updated": "2026-12-25T22:27:59Z",
   "sci:doi": "10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa",
   "sci:citation": "GEBCO Bathymetric Compilation Group 2026 (2026). The GEBCO_2026 Grid - a continuous terrain model for oceans and land at 15 arc-second intervals. NERC EDS British Oceanographic Data Centre NOC. doi:10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa",
   "item_assets": {
@@ -263,6 +263,34 @@
         "source"
       ],
       "title": "BODC original TID netCDF"
+    },
+    "source-geotiff": {
+      "type": "application/zip",
+      "roles": [
+        "source"
+      ],
+      "title": "BODC original TID GeoTIFF tiles (zip)"
+    },
+    "documentation": {
+      "type": "application/pdf",
+      "roles": [
+        "metadata"
+      ],
+      "title": "GEBCO grid documentation (PDF)"
+    },
+    "terms-of-use": {
+      "type": "application/pdf",
+      "roles": [
+        "metadata"
+      ],
+      "title": "GEBCO Grid terms of use (PDF)"
+    },
+    "contributors": {
+      "type": "text/csv",
+      "roles": [
+        "metadata"
+      ],
+      "title": "BODC dataset metadata: authors, organisations, contributors (CSV)"
     }
   },
   "links": [
@@ -372,8 +400,8 @@
       ],
       "title": "Item index (stac-geoparquet)",
       "description": "Every edition of this collection, one row per item.",
-      "file:size": 50225,
-      "file:checksum": "d5011096c3f8e2a8507b123279b4162ae1dcb0"
+      "file:size": 50362,
+      "file:checksum": "d501102cae9e29239259d9c24541f446a119a8"
     },
     "thumbnail": {
       "href": "./thumbnail.png",
@@ -429,8 +457,19 @@
       ],
       "title": "TID classes in GEBCO's colours",
       "description": "MapLibre style over the GEBCO_2026 item's data COG.",
-      "file:size": 3726,
-      "file:checksum": "d50110d58b51d44e4e05465a50f9f369b994f1"
+      "file:size": 3936,
+      "file:checksum": "d50110034847695e215730b4a8619d4e627d10"
+    },
+    "style-relief": {
+      "href": "./styles/relief.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "TID classes over the hill-shaded relief",
+      "description": "MapLibre style over the GEBCO_2026 item's data COG and the elevation collection's visual COG.",
+      "file:size": 3863,
+      "file:checksum": "d50110ea9ecdd8871b565f6077ce6e9d644163"
     }
   }
 }

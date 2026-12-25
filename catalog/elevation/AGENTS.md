@@ -16,7 +16,7 @@
 
 ## Recipes (run against the published files)
 
-Depth at the Challenger Deep, -10931:
+Depth at the deepest cell, -10931:
 
 ```bash
 gdallocationinfo -valonly -wgs84 /vsicurl/https://data.source.coop/ausantarctic/gebco/GEBCO_2026.tif 142.20625 11.335417
@@ -66,6 +66,6 @@ type of an elevation cell.
 
 ## Provenance
 
-`tools/convert.py` (downloads from CEDA, checks MD5s, compares the linked COG with BODC's
+`tools/convert.py` (downloads from CEDA, checks MD5s, compares the `data` COG with BODC's
 netCDF), `tools/make_visuals.py` and `tools/build_catalog.py` in [https://github.com/portolan-mirrors/gebco](https://github.com/portolan-mirrors/gebco).
 Citation: GEBCO Bathymetric Compilation Group 2026 (2026). The GEBCO_2026 Grid - a continuous terrain model for oceans and land at 15 arc-second intervals. NERC EDS British Oceanographic Data Centre NOC. doi:10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa

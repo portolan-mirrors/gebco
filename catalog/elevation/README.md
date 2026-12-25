@@ -16,6 +16,7 @@ version 2.8 augmented with the Seabed 2030 regional centres' grids (GEBCO).
 | `data` | Elevation, Int16 metres, COG | 3.29 GB | [Australian Antarctic Division on Source Cooperative](https://source.coop/ausantarctic/gebco) |
 | `visual` | Coloured, hill-shaded picture, RGB WebP COG, full resolution | 0.44 GB | this mirror |
 | `source-netcdf` | BODC's original netCDF | 7.47 GB | CEDA |
+| `documentation`, `terms-of-use`, `contributors` | GEBCO's grid documentation and terms (PDF), and BODC's dataset metadata record: authors, organisations, contributors, abstract (CSV) | under 1 MB | CEDA |
 
 The `data` COG is not copied: the Australian Antarctic Division already publishes it on Source
 Cooperative ([conversion scripts](https://github.com/AustralianAntarcticDivision/gebco)), and it answers cross-origin range requests.
@@ -28,8 +29,9 @@ Values in the GEBCO_2026 Grid (derived, over every cell): minimum -10,931 m, max
 
 ## Quickstart: depth at a point
 
-The deepest cell of the GEBCO_2026 Grid is in the Challenger Deep of the Mariana Trench, at
-142.20625 E, 11.335417 N. Its value in the linked COG and in BODC's netCDF is -10,931 m:
+The deepest cell of the GEBCO_2026 Grid (the lowest value over every cell) is at
+142.20625 E, 11.335417 N, in the Challenger Deep of the Mariana Trench. Its value
+in the `data` COG and in BODC's netCDF is -10,931 m:
 
 ```bash
 gdallocationinfo -valonly -wgs84 /vsicurl/https://data.source.coop/ausantarctic/gebco/GEBCO_2026.tif 142.20625 11.335417
@@ -95,7 +97,8 @@ grid, so the stops are this mirror's), times a hillshade (sun at 315 degrees, 45
 - **Resolution is not accuracy.** GEBCO: "The GEBCO Grid is based on bathymetric data from
   many different sources of varying quality and coverage" and "the resolution of The GEBCO
   Grid may be significantly different to that of the resolution of the underlying measured
-  data." The `tid` collection says which cells rest on measurements.
+  data." GEBCO publishes no per-cell uncertainty; the [TID grid](../tid/README.md) says which
+  cells rest on measurements, which is the closest proxy.
 - **Vertical datum.** GEBCO assumes all sources refer to mean sea level, but "in some shallow
   water areas, the grids include data from sources having a vertical datum other than mean
   sea level" ([GEBCO](https://www.gebco.net/data-products/gridded-bathymetry-data)).
@@ -106,26 +109,11 @@ grid, so the stops are this mirror's), times a hillshade (sun at 315 degrees, 45
   GeoTIFF grids put the cell edges on whole degrees, so the cell centres sit at
   1/480-degree offsets.
 
-## License and terms
+## License and citation
 
-GEBCO's [terms of use](https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use) say:
-
-> The GEBCO Grid is placed in the public domain and may be used free of charge. Use of the GEBCO Grid indicates that the user accepts the conditions of use and disclaimer information given below.
-
-They let users copy, publish, distribute, adapt and commercially exploit the grid, and say
-users must "Acknowledge the source of The GEBCO Grid", must "Not use The GEBCO Grid in a way
-that suggests any official status or that GEBCO, or the IHO or IOC, endorses any particular
-application of The GEBCO Grid", and must "Not mislead others or misrepresent The GEBCO Grid or
-its source". The disclaimer:
-
-> The GEBCO Grid should NOT be used for navigation or for any other purpose involving safety at sea.
-
-The STAC `license` is `other` because public domain has no SPDX identifier; the `license`
-link points at the terms. The CEDA archive's readme for the same files names the
-[Open Government Licence v3](http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/);
-this catalog follows GEBCO's own terms page.
-
-Cite ([the GEBCO_2026 Grid page](https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2026-grid)):
+Public domain under GEBCO's [terms of use](https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use), with attribution requested;
+the [catalog README](../README.md#license-and-terms) quotes the terms and explains the STAC
+`license` value. Cite ([the GEBCO_2026 Grid page](https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2026-grid)):
 
 > GEBCO Bathymetric Compilation Group 2026 (2026). The GEBCO_2026 Grid - a continuous terrain model for oceans and land at 15 arc-second intervals. NERC EDS British Oceanographic Data Centre NOC. doi:10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa
 
@@ -134,13 +122,5 @@ Cite ([the GEBCO_2026 Grid page](https://www.gebco.net/data-products-gridded-bat
 - [TID grid](../tid/README.md): what each cell is based on.
 - [Copernicus DEM GLO-30](https://data.source.coop/portolan-mirrors/copernicus-dem/catalog.json): land only, 30 m.
 
-## How this mirror stays current
-
-GEBCO releases a new global grid every year (the 2026 edition came out in
-April 2026). A weekly GitHub Actions job in the [source repository](https://github.com/portolan-mirrors/gebco)
-reads CEDA's JSON listing of `bodc/gebco/global/` and the size and MD5 of every file the
-current edition uses, and the ETag of the linked elevation COG. Nothing is downloaded when
-nothing changed. A new `gebco_<year>` folder, or a changed file, opens an issue that names the
-change; the rebuild is the documented `tools/convert.py`, `tools/make_visuals.py`,
-`tools/build_catalog.py` sequence (see the repository's AGENTS.md), and a new edition becomes
-a new item beside the old ones.
+New editions are added as new items; the [catalog README](../README.md#how-this-mirror-stays-current)
+says how the mirror watches for them.

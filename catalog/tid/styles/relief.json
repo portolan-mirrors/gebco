@@ -1,0 +1,148 @@
+{
+  "version": 8,
+  "name": "GEBCO_2026 TID over the relief",
+  "metadata": {
+    "description": "The source of each cell over the hill-shaded elevation it describes.",
+    "portolan:description": "The GEBCO_2026 TID COG in GEBCO's colours at 55 % opacity over the item's hill-shaded elevation picture (the elevation collection's `visual` COG), so survey tracks and gravity-predicted areas read against the sea-floor features they cover: trenches, ridges and seamounts mapped only from gravity show as relief under pale grey. Needs maplibre-cog-protocol for cog:// sources.",
+    "portolan:legend": [
+      {
+        "value": 0,
+        "label": "0: Land",
+        "color": "#ffebba"
+      },
+      {
+        "value": 10,
+        "label": "10: Singlebeam",
+        "color": "#b57db5"
+      },
+      {
+        "value": 11,
+        "label": "11: Multibeam",
+        "color": "#e60000"
+      },
+      {
+        "value": 12,
+        "label": "12: Seismic",
+        "color": "#739450"
+      },
+      {
+        "value": 13,
+        "label": "13: Isolated sounding",
+        "color": "#a87000"
+      },
+      {
+        "value": 14,
+        "label": "14: ENC sounding",
+        "color": "#ffa6d6"
+      },
+      {
+        "value": 15,
+        "label": "15: Lidar",
+        "color": "#baff73"
+      },
+      {
+        "value": 16,
+        "label": "16: Optical",
+        "color": "#004da8"
+      },
+      {
+        "value": 17,
+        "label": "17: Combination of direct measurement methods",
+        "color": "#ffff00"
+      },
+      {
+        "value": 40,
+        "label": "40: Predicted from satellite-derived gravity",
+        "color": "#e1e1e1"
+      },
+      {
+        "value": 41,
+        "label": "41: Interpolated by a computer algorithm",
+        "color": "#94c1bf"
+      },
+      {
+        "value": 42,
+        "label": "42: Digital bathymetric contours from charts",
+        "color": "#e69800"
+      },
+      {
+        "value": 43,
+        "label": "43: Digital bathymetric contours from ENCs",
+        "color": "#ff73df"
+      },
+      {
+        "value": 44,
+        "label": "44: Soundings in a gravity-guided grid",
+        "color": "#55ff00"
+      },
+      {
+        "value": 45,
+        "label": "45: Predicted from helicopter or flight-derived gravity",
+        "color": "#ffcc1c"
+      },
+      {
+        "value": 46,
+        "label": "46: Grounded iceberg draft",
+        "color": "#c8d21c"
+      },
+      {
+        "value": 47,
+        "label": "47: Grounded Argo float",
+        "color": "#d2831b"
+      },
+      {
+        "value": 48,
+        "label": "48: Animal-borne data logger",
+        "color": "#ccd21b"
+      },
+      {
+        "value": 70,
+        "label": "70: Pre-generated grid",
+        "color": "#293c63"
+      },
+      {
+        "value": 71,
+        "label": "71: Unknown source",
+        "color": "#00eb79"
+      },
+      {
+        "value": 72,
+        "label": "72: Steering points",
+        "color": "#a3ff8a"
+      }
+    ]
+  },
+  "sources": {
+    "relief": {
+      "type": "raster",
+      "tileSize": 256,
+      "url": "cog://https://data.source.coop/portolan-mirrors/gebco/elevation/gebco-2026/gebco_2026_elevation_visual.tif",
+      "attribution": "GEBCO Bathymetric Compilation Group 2026 (2026), GEBCO_2026 Grid"
+    },
+    "tid": {
+      "type": "raster",
+      "tileSize": 256,
+      "url": "cog://https://data.source.coop/portolan-mirrors/gebco/tid/gebco-2026/gebco_2026_tid.tif",
+      "attribution": "GEBCO Bathymetric Compilation Group 2026 (2026), GEBCO_2026 Grid"
+    }
+  },
+  "layers": [
+    {
+      "id": "relief",
+      "type": "raster",
+      "source": "relief",
+      "paint": {
+        "raster-resampling": "linear"
+      }
+    },
+    {
+      "id": "tid",
+      "type": "raster",
+      "source": "tid",
+      "paint": {
+        "raster-resampling": "nearest",
+        "raster-opacity": 0.55
+      }
+    }
+  ]
+}

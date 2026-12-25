@@ -127,7 +127,7 @@
       "type": "raster",
       "tileSize": 256,
       "url": "cog://https://data.source.coop/portolan-mirrors/gebco/elevation/gebco-2026/gebco_2026_elevation_visual.tif",
-      "attribution": "GEBCO Compilation Group (2026), GEBCO_2026 Grid"
+      "attribution": "GEBCO Bathymetric Compilation Group 2026 (2026), GEBCO_2026 Grid"
     }
   },
   "layers": [

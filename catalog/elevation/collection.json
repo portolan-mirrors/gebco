@@ -12,7 +12,7 @@
   ],
   "id": "elevation",
   "title": "GEBCO Grid: elevation of ocean and land, 15 arc-second",
-  "description": "Elevation relative to mean sea level, in metres, for every 15 arc-second cell of the globe: negative values are ocean depths, positive values land and ice-surface heights. In the GEBCO_2026 Grid the values run from -10,931 m to 8,627 m. Each item is one yearly edition with three assets: `data`, the Int16 Cloud Optimized GeoTIFF (a copy on Source Cooperative, compared cell by cell with BODC's netCDF), `visual`, a coloured and hill-shaded picture at full resolution for web maps, and `source-netcdf`, BODC's original. `items.parquet` indexes the editions. The GEBCO Grid should NOT be used for navigation or for any other purpose involving safety at sea. See the [agent guide](AGENTS.md).",
+  "description": "Elevation relative to mean sea level, in metres, for every 15 arc-second cell of the globe: negative values are ocean depths, positive values land and ice-surface heights. In the GEBCO_2026 Grid the values run from -10,931 m to 8,627 m. Each item is one yearly edition: `data`, the Int16 Cloud Optimized GeoTIFF (a copy on Source Cooperative, compared cell by cell with BODC's netCDF), `visual`, a coloured and hill-shaded picture at full resolution for web maps, `source-netcdf`, BODC's original, and GEBCO's documentation and terms of use and BODC's dataset metadata record (`documentation`, `terms-of-use`, `contributors`). `items.parquet` indexes the editions. The GEBCO Grid should NOT be used for navigation or for any other purpose involving safety at sea. See the [agent guide](AGENTS.md).",
   "keywords": [
     "bathymetry",
     "topography",
@@ -97,7 +97,7 @@
       ]
     }
   },
-  "updated": "2026-12-25T21:54:46Z",
+  "updated": "2026-12-25T22:27:59Z",
   "sci:doi": "10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa",
   "sci:citation": "GEBCO Bathymetric Compilation Group 2026 (2026). The GEBCO_2026 Grid - a continuous terrain model for oceans and land at 15 arc-second intervals. NERC EDS British Oceanographic Data Centre NOC. doi:10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa",
   "item_assets": {
@@ -144,6 +144,27 @@
         "source"
       ],
       "title": "BODC original netCDF"
+    },
+    "documentation": {
+      "type": "application/pdf",
+      "roles": [
+        "metadata"
+      ],
+      "title": "GEBCO grid documentation (PDF)"
+    },
+    "terms-of-use": {
+      "type": "application/pdf",
+      "roles": [
+        "metadata"
+      ],
+      "title": "GEBCO Grid terms of use (PDF)"
+    },
+    "contributors": {
+      "type": "text/csv",
+      "roles": [
+        "metadata"
+      ],
+      "title": "BODC dataset metadata: authors, organisations, contributors (CSV)"
     }
   },
   "links": [
@@ -253,8 +274,8 @@
       ],
       "title": "Item index (stac-geoparquet)",
       "description": "Every edition of this collection, one row per item.",
-      "file:size": 41436,
-      "file:checksum": "d50110875e3381e6184c64b419b918d3660ed1"
+      "file:size": 41575,
+      "file:checksum": "d5011044dbf79e2a661677a5150cfd15d37e5a"
     },
     "thumbnail": {
       "href": "./thumbnail.png",
@@ -317,8 +338,8 @@
       ],
       "title": "Elevation, coloured and hill-shaded",
       "description": "MapLibre style over the GEBCO_2026 item's visual COG.",
-      "file:size": 3186,
-      "file:checksum": "d501102d196f4f6e8ea6ec355347f8fc821a89"
+      "file:size": 3203,
+      "file:checksum": "d501100a8779d56e6618f32b209dd68959c8d6"
     }
   }
 }

@@ -14,6 +14,7 @@ GEBCO Grid are based on." Editions mirrored: 2025, 2026; the current one belongs
 | `data` | TID codes, Byte COG with GEBCO's colours as its palette | 119 MB | this mirror |
 | `source-geotiff` | BODC's eight GeoTIFF tiles (zip), the file converted | 96 MB | CEDA |
 | `source-netcdf` | BODC's netCDF | 3.73 GB | CEDA |
+| `documentation`, `terms-of-use`, `contributors` | GEBCO's grid documentation and terms (PDF), and BODC's dataset metadata record: authors, organisations, contributors, abstract (CSV) | under 1 MB | CEDA |
 
 BODC's tiles are uncompressed Int8 GeoTIFFs, not COGs. The mirror mosaics them into one Byte
 COG: the codes 0 to 72 and the nodata 127 are the same bytes in both types, and all
@@ -63,7 +64,7 @@ with rasterio.open("https://data.source.coop/portolan-mirrors/gebco/tid/gebco-20
 11
 ```
 
-Code 11 is multibeam: the Challenger Deep cell rests on a multibeam survey.
+Code 11 is multibeam: the source type of the deepest cell of the [elevation grid](../elevation/README.md).
 
 ```sql
 INSTALL httpfs; LOAD httpfs;
@@ -74,55 +75,25 @@ ORDER BY datetime DESC;
 
 ## Use and limits
 
+- **A source type, not an accuracy.** A code says what kind of data a cell is based on, not
+  how good that data is. GEBCO publishes no per-cell uncertainty, and the TID grid does not
+  say when or by whom a cell was surveyed.
+- **Overviews take the majority.** The COG's internal overviews and the collection overview
+  are mode-resampled, so sparse tracklines (10, 11) vanish at small scales and counts from a
+  coarse level are biased. Read the full-resolution level to count cells.
+- **Measured is a share of the ocean.** Land is code 0; divide by the non-land cells, as the
+  agent guide's recipe does, for the measured share of the sea floor.
 - **Not for navigation.** GEBCO's disclaimer: "The GEBCO Grid should NOT be used for navigation or for any other purpose involving safety at sea."
-- **Resolution is not accuracy.** GEBCO: "The GEBCO Grid is based on bathymetric data from
-  many different sources of varying quality and coverage" and "the resolution of The GEBCO
-  Grid may be significantly different to that of the resolution of the underlying measured
-  data." The `tid` collection says which cells rest on measurements.
-- **Vertical datum.** GEBCO assumes all sources refer to mean sea level, but "in some shallow
-  water areas, the grids include data from sources having a vertical datum other than mean
-  sea level" ([GEBCO](https://www.gebco.net/data-products/gridded-bathymetry-data)).
-- **Ice surface, not bedrock.** This is the ice-surface version. GEBCO also publishes a
-  version with under-ice topography for Greenland and Antarctica, which this catalog does not
-  mirror.
-- **Pixel-centre registered.** Values refer to the centres of the 15 arc-second cells; the
-  GeoTIFF grids put the cell edges on whole degrees, so the cell centres sit at
-  1/480-degree offsets.
 
-## License and terms
+## License and citation
 
-GEBCO's [terms of use](https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use) say:
-
-> The GEBCO Grid is placed in the public domain and may be used free of charge. Use of the GEBCO Grid indicates that the user accepts the conditions of use and disclaimer information given below.
-
-They let users copy, publish, distribute, adapt and commercially exploit the grid, and say
-users must "Acknowledge the source of The GEBCO Grid", must "Not use The GEBCO Grid in a way
-that suggests any official status or that GEBCO, or the IHO or IOC, endorses any particular
-application of The GEBCO Grid", and must "Not mislead others or misrepresent The GEBCO Grid or
-its source". The disclaimer:
-
-> The GEBCO Grid should NOT be used for navigation or for any other purpose involving safety at sea.
-
-The STAC `license` is `other` because public domain has no SPDX identifier; the `license`
-link points at the terms. The CEDA archive's readme for the same files names the
-[Open Government Licence v3](http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/);
-this catalog follows GEBCO's own terms page.
-
-Cite ([the GEBCO_2026 Grid page](https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2026-grid)):
+Public domain under GEBCO's [terms of use](https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use), with attribution requested;
+the [catalog README](../README.md#license-and-terms) quotes the terms and explains the STAC
+`license` value. Cite ([the GEBCO_2026 Grid page](https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2026-grid)):
 
 > GEBCO Bathymetric Compilation Group 2026 (2026). The GEBCO_2026 Grid - a continuous terrain model for oceans and land at 15 arc-second intervals. NERC EDS British Oceanographic Data Centre NOC. doi:10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa
 
 ## Related
 
-- [Elevation](../elevation/README.md), on the same grid.
-
-## How this mirror stays current
-
-GEBCO releases a new global grid every year (the 2026 edition came out in
-April 2026). A weekly GitHub Actions job in the [source repository](https://github.com/portolan-mirrors/gebco)
-reads CEDA's JSON listing of `bodc/gebco/global/` and the size and MD5 of every file the
-current edition uses, and the ETag of the linked elevation COG. Nothing is downloaded when
-nothing changed. A new `gebco_<year>` folder, or a changed file, opens an issue that names the
-change; the rebuild is the documented `tools/convert.py`, `tools/make_visuals.py`,
-`tools/build_catalog.py` sequence (see the repository's AGENTS.md), and a new edition becomes
-a new item beside the old ones.
+- [Elevation](../elevation/README.md), on the same grid. The `relief` style draws these codes
+  over its hill-shaded picture.
