@@ -552,9 +552,11 @@ def providers(coll: str, ed: dict) -> list[dict]:
                                     f"`data` asset links ([conversion scripts]({AAD_REPO})).")})
     out.append({"name": "Portolan Mirrors", "roles": ["host", "processor"], "url": HOSTING,
                 "email": CONTACT,
-                "description": ("Checks the linked elevation COG against BODC's netCDF, builds "
-                                "the TID COG, the pictures and the indexes, and hosts the "
-                                "catalog on Source Cooperative.")})
+                "description": (("Builds the elevation COG from BODC's netCDF and compares the "
+                                 "two cell by cell, " if ed["elevation"]["hosted"] else
+                                 "Checks the linked elevation COG against BODC's netCDF, ")
+                                + "builds the TID COG, the pictures and the indexes, and hosts "
+                                "the catalog on Source Cooperative.")})
     return out
 
 

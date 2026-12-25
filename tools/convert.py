@@ -79,27 +79,36 @@ def ceda_url(edition: dict, key: str) -> str:
 
 
 def download(url: str, dest: Path, size: int, md5: str) -> None:
-    """Fetch one file with curl (resumable), then check its size and MD5.
+    """Fetch one file with curl, then check its size and MD5.
 
+    The download goes to `<dest>.<md5>.part`, so only an interrupted download
+    of this very file (the MD5 CEDA lists) is resumed. A file under the final
+    name with another MD5, whatever its size, is discarded and fetched again.
     CEDA is a shared archive: one file at a time, never in parallel.
     """
     if dest.exists() and dest.stat().st_size == size and md5_of(dest) == md5:
         print(f"have {dest.name}")
         return
-    if dest.exists() and dest.stat().st_size >= size:
-        # A complete file with another MD5 (CEDA replaced it) or an oversized
-        # one: start again instead of resuming.
+    if dest.exists():
         print(f"discard {dest.name}: not the file CEDA lists")
         dest.unlink()
     dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_name(f"{dest.name}.{md5}.part")
+    for stale in dest.parent.glob(f"{dest.name}.*.part"):
+        if stale != part:
+            stale.unlink()
+    if part.exists() and part.stat().st_size > size:
+        part.unlink()
     print(f"download {url}")
     subprocess.run(["curl", "-sS", "-L", "--fail", "--retry", "3", "--retry-delay", "10",
-                    "-A", USER_AGENT, "-C", "-", "-o", str(dest), url + "?download=1"], check=True)
-    if dest.stat().st_size != size:
-        sys.exit(f"{dest.name}: {dest.stat().st_size} bytes, CEDA lists {size}")
-    got = md5_of(dest)
+                    "-A", USER_AGENT, "-C", "-", "-o", str(part), url + "?download=1"], check=True)
+    if part.stat().st_size != size:
+        sys.exit(f"{dest.name}: {part.stat().st_size} bytes, CEDA lists {size}; run again to resume")
+    got = md5_of(part)
     if got != md5:
-        sys.exit(f"{dest.name}: MD5 {got}, CEDA lists {md5}")
+        part.unlink()
+        sys.exit(f"{dest.name}: MD5 {got}, CEDA lists {md5}; the download was removed, run again")
+    part.rename(dest)
     time.sleep(1)
 
 

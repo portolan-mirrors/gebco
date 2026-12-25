@@ -19,6 +19,7 @@ TESTS = [
     "test_generated.py",
     "test_sync.py",
     "test_verify_copy.py",
+    "test_convert.py",
     "test_stac_valid.py",
     "test_conformance.py",
 ]
