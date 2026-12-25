@@ -478,8 +478,10 @@ def tid_relief_style(year: str, ed: dict) -> dict:
                 f"The GEBCO_{year} TID COG in GEBCO's colours at 55 % opacity over the item's "
                 "hill-shaded elevation picture (the elevation collection's `visual` COG), so "
                 "survey tracks and gravity-predicted areas read against the sea-floor features "
-                "they cover: trenches, ridges and seamounts mapped only from gravity show as "
-                "relief under pale grey. Needs maplibre-cog-protocol for cog:// sources."),
+                "they cover. The legend gives the TID colours unblended; on the map they mix "
+                "with the relief beneath, so a code's colour shifts with depth and height (code "
+                "40's light grey reads as a pale blue over the deep ocean). Needs "
+                "maplibre-cog-protocol for cog:// sources."),
             "portolan:legend": base["metadata"]["portolan:legend"],
         },
         "sources": {
