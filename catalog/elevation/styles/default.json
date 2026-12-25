@@ -1,0 +1,143 @@
+{
+  "version": 8,
+  "name": "GEBCO_2026 elevation, coloured and hill-shaded",
+  "metadata": {
+    "description": "Ocean depth in blues and land height in greens to greys, hill-shaded.",
+    "portolan:description": "The GEBCO_2026 elevation from the item's full-resolution RGB visual COG (15 arc-second cells, about 460 m, with internal overviews), coloured with explicit stops (`portolan:legend`) and hill-shaded. The grid covers ocean and land, so no basemap is drawn under it. Needs maplibre-cog-protocol for cog:// sources.",
+    "portolan:legend": [
+      {
+        "value": -11000,
+        "label": "-11,000 m",
+        "color": "#08133a"
+      },
+      {
+        "value": -8000,
+        "label": "-8,000 m",
+        "color": "#0b2457"
+      },
+      {
+        "value": -6000,
+        "label": "-6,000 m",
+        "color": "#113a7c"
+      },
+      {
+        "value": -5000,
+        "label": "-5,000 m",
+        "color": "#1a4f97"
+      },
+      {
+        "value": -4000,
+        "label": "-4,000 m",
+        "color": "#2466ad"
+      },
+      {
+        "value": -3000,
+        "label": "-3,000 m",
+        "color": "#3480bf"
+      },
+      {
+        "value": -2000,
+        "label": "-2,000 m",
+        "color": "#4c9acd"
+      },
+      {
+        "value": -1000,
+        "label": "-1,000 m",
+        "color": "#6fb4d9"
+      },
+      {
+        "value": -500,
+        "label": "-500 m",
+        "color": "#8fc8e3"
+      },
+      {
+        "value": -200,
+        "label": "-200 m",
+        "color": "#afd9ec"
+      },
+      {
+        "value": -50,
+        "label": "-50 m",
+        "color": "#cde8f3"
+      },
+      {
+        "value": -1,
+        "label": "-1 m",
+        "color": "#e3f3f8"
+      },
+      {
+        "value": 0,
+        "label": "0 m",
+        "color": "#3c7d3a"
+      },
+      {
+        "value": 50,
+        "label": "50 m",
+        "color": "#5e9a46"
+      },
+      {
+        "value": 200,
+        "label": "200 m",
+        "color": "#8bb35a"
+      },
+      {
+        "value": 500,
+        "label": "500 m",
+        "color": "#c3c97a"
+      },
+      {
+        "value": 1000,
+        "label": "1,000 m",
+        "color": "#dcc88a"
+      },
+      {
+        "value": 1500,
+        "label": "1,500 m",
+        "color": "#c9a874"
+      },
+      {
+        "value": 2000,
+        "label": "2,000 m",
+        "color": "#b08658"
+      },
+      {
+        "value": 3000,
+        "label": "3,000 m",
+        "color": "#93694a"
+      },
+      {
+        "value": 4000,
+        "label": "4,000 m",
+        "color": "#a1938b"
+      },
+      {
+        "value": 5000,
+        "label": "5,000 m",
+        "color": "#d7d2cf"
+      },
+      {
+        "value": 9000,
+        "label": "9,000 m",
+        "color": "#ffffff"
+      }
+    ]
+  },
+  "sources": {
+    "gebco": {
+      "type": "raster",
+      "tileSize": 256,
+      "url": "cog://https://data.source.coop/portolan-mirrors/gebco/elevation/gebco-2026/gebco_2026_elevation_visual.tif",
+      "attribution": "GEBCO Compilation Group (2026), GEBCO_2026 Grid"
+    }
+  },
+  "layers": [
+    {
+      "id": "gebco",
+      "type": "raster",
+      "source": "gebco",
+      "paint": {
+        "raster-resampling": "linear"
+      }
+    }
+  ]
+}

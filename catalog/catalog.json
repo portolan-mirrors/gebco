@@ -1,0 +1,90 @@
+{
+  "type": "Catalog",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+  ],
+  "id": "gebco",
+  "title": "GEBCO global bathymetry and land elevation grids",
+  "description": "The GEBCO global grid: elevation of the ocean floor and the land in metres on a 15 arc-second grid (86,400 x 43,200 cells, about 460 m at the equator), and the Type Identifier (TID) grid that records what each cell is based on, from the General Bathymetric Chart of the Oceans (GEBCO), a joint IHO and IOC-UNESCO project. One item per yearly edition; the current one is the GEBCO_2026 Grid (April 2026). The elevation links a Cloud Optimized GeoTIFF that this mirror checked cell by cell against BODC's netCDF; the TID grid and the pictures are hosted here. Public domain, with attribution requested. Not for navigation. See the [agent guide](AGENTS.md).",
+  "updated": "2026-12-25T21:54:46Z",
+  "links": [
+    {
+      "rel": "root",
+      "href": "./catalog.json",
+      "type": "application/json",
+      "title": "GEBCO global bathymetry and land elevation grids"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/gebco/catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Agent guide"
+    },
+    {
+      "rel": "child",
+      "href": "./elevation/collection.json",
+      "type": "application/json",
+      "title": "GEBCO Grid: elevation of ocean and land, 15 arc-second"
+    },
+    {
+      "rel": "child",
+      "href": "./tid/collection.json",
+      "type": "application/json",
+      "title": "GEBCO Grid: Type Identifier (TID), source of each cell, 15 arc-second"
+    },
+    {
+      "rel": "license",
+      "href": "https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use",
+      "type": "text/html",
+      "title": "Terms of use for the GEBCO Grid (public domain, attribution requested)"
+    },
+    {
+      "rel": "via",
+      "href": "https://www.gebco.net/data-products/gridded-bathymetry-data",
+      "type": "text/html",
+      "title": "GEBCO gridded bathymetry data (original source)"
+    },
+    {
+      "rel": "related",
+      "href": "https://data.source.coop/portolan-mirrors/copernicus-dem/catalog.json",
+      "type": "application/json",
+      "title": "Copernicus DEM GLO-30 (land only, 30 m), a Portolan catalog"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/gebco/catalog.json",
+      "type": "text/html",
+      "title": "Open in the data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/gebco",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/gebco/issues",
+      "type": "text/html",
+      "title": "Report a problem"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/gebco",
+      "type": "text/html",
+      "title": "Hosting repository on Source Cooperative"
+    }
+  ]
+}

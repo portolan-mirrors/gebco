@@ -1,0 +1,436 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/item-assets/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/classification/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/contacts/v1.0.0/schema.json"
+  ],
+  "id": "tid",
+  "title": "GEBCO Grid: Type Identifier (TID), source of each cell, 15 arc-second",
+  "description": "GEBCO's Type Identifier (TID) grid: for each 15 arc-second cell of the elevation grid, a code for the type of source data its value is based on, such as multibeam (11), singlebeam (10), prediction from satellite-derived gravity (40) or interpolation (41). In the GEBCO_2026 Grid, 20.6 % of cells rest on direct measurements and 45.8 % on indirect ones. Each item is one yearly edition: a Byte Cloud Optimized GeoTIFF with GEBCO's TID colours as its palette and the 21 codes in `classification:classes`. The GEBCO Grid should NOT be used for navigation or for any other purpose involving safety at sea. See the [agent guide](AGENTS.md).",
+  "keywords": [
+    "bathymetry",
+    "data source",
+    "type identifier",
+    "TID",
+    "multibeam",
+    "satellite gravity",
+    "GEBCO",
+    "Seabed 2030",
+    "global"
+  ],
+  "license": "other",
+  "providers": [
+    {
+      "name": "General Bathymetric Chart of the Oceans (GEBCO)",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://www.gebco.net/",
+      "description": "GEBCO, a joint project of the International Hydrographic Organization (IHO) and the Intergovernmental Oceanographic Commission (IOC) of UNESCO, compiles the grid through the Nippon Foundation-GEBCO Seabed 2030 Project and places it in the public domain."
+    },
+    {
+      "name": "British Oceanographic Data Centre (BODC), National Oceanography Centre",
+      "roles": [
+        "processor"
+      ],
+      "url": "https://www.bodc.ac.uk/",
+      "description": "The Seabed 2030 Global Center at BODC assembles the grid from the regional centres' compilations and publishes it through the CEDA archive."
+    },
+    {
+      "name": "Portolan Mirrors",
+      "roles": [
+        "host",
+        "processor"
+      ],
+      "url": "https://source.coop/portolan-mirrors/gebco",
+      "email": "nissim@radiant.earth",
+      "description": "Checks the linked elevation COG against BODC's netCDF, builds the TID COG, the pictures and the indexes, and hosts the catalog on Source Cooperative."
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Portolan Mirrors",
+      "organization": "Portolan Mirrors",
+      "roles": [
+        "maintainer"
+      ],
+      "emails": [
+        {
+          "value": "nissim@radiant.earth"
+        }
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -90.0,
+          180.0,
+          90.0
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2025-07-18T00:00:00Z",
+          "2026-04-17T00:00:00Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-25T21:54:46Z",
+  "sci:doi": "10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa",
+  "sci:citation": "GEBCO Bathymetric Compilation Group 2026 (2026). The GEBCO_2026 Grid - a continuous terrain model for oceans and land at 15 arc-second intervals. NERC EDS British Oceanographic Data Centre NOC. doi:10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa",
+  "item_assets": {
+    "data": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Type Identifier (COG, classes)",
+      "bands": [
+        {
+          "name": "tid",
+          "data_type": "uint8",
+          "nodata": 127,
+          "raster:spatial_resolution": 463.8
+        }
+      ],
+      "classification:classes": [
+        {
+          "value": 0,
+          "name": "land",
+          "title": "0: Land",
+          "description": "Land. Land.",
+          "color_hint": "FFEBBA"
+        },
+        {
+          "value": 10,
+          "name": "singlebeam",
+          "title": "10: Singlebeam",
+          "description": "Direct measurement. Depth value collected by a single beam echo-sounder.",
+          "color_hint": "B57DB5"
+        },
+        {
+          "value": 11,
+          "name": "multibeam",
+          "title": "11: Multibeam",
+          "description": "Direct measurement. Depth value collected by a multibeam echo-sounder.",
+          "color_hint": "E60000"
+        },
+        {
+          "value": 12,
+          "name": "seismic",
+          "title": "12: Seismic",
+          "description": "Direct measurement. Depth value collected by seismic methods.",
+          "color_hint": "739450"
+        },
+        {
+          "value": 13,
+          "name": "isolated-sounding",
+          "title": "13: Isolated sounding",
+          "description": "Direct measurement. Depth value that is not part of a regular survey or trackline.",
+          "color_hint": "A87000"
+        },
+        {
+          "value": 14,
+          "name": "enc-sounding",
+          "title": "14: ENC sounding",
+          "description": "Direct measurement. Depth value extracted from an Electronic Navigation Chart (ENC).",
+          "color_hint": "FFA6D6"
+        },
+        {
+          "value": 15,
+          "name": "lidar",
+          "title": "15: Lidar",
+          "description": "Direct measurement. Depth derived from a bathymetric lidar sensor.",
+          "color_hint": "BAFF73"
+        },
+        {
+          "value": 16,
+          "name": "optical",
+          "title": "16: Optical",
+          "description": "Direct measurement. Depth measured by optical light sensor.",
+          "color_hint": "004DA8"
+        },
+        {
+          "value": 17,
+          "name": "combined-direct",
+          "title": "17: Combination of direct measurement methods",
+          "description": "Direct measurement. Combination of direct measurement methods.",
+          "color_hint": "FFFF00"
+        },
+        {
+          "value": 40,
+          "name": "predicted-satellite-gravity",
+          "title": "40: Predicted from satellite-derived gravity",
+          "description": "Indirect measurement. Depth value is an interpolated value guided by satellite-derived gravity data.",
+          "color_hint": "E1E1E1"
+        },
+        {
+          "value": 41,
+          "name": "interpolated",
+          "title": "41: Interpolated by a computer algorithm",
+          "description": "Indirect measurement. Depth value is an interpolated value based on a computer algorithm (e.g. Generic Mapping Tools).",
+          "color_hint": "94C1BF"
+        },
+        {
+          "value": 42,
+          "name": "contours-charts",
+          "title": "42: Digital bathymetric contours from charts",
+          "description": "Indirect measurement. Depth value taken from a bathymetric contour data set.",
+          "color_hint": "E69800"
+        },
+        {
+          "value": 43,
+          "name": "contours-enc",
+          "title": "43: Digital bathymetric contours from ENCs",
+          "description": "Indirect measurement. Depth value taken from bathymetric contours from an Electronic Navigation Chart (ENC).",
+          "color_hint": "FF73DF"
+        },
+        {
+          "value": 44,
+          "name": "gravity-guided-soundings",
+          "title": "44: Soundings in a gravity-guided grid",
+          "description": "Indirect measurement. Depth value at this location is based on bathymetric depths from multiple sources including measured and derived data and included within a gridded data set where interpolation between sounding points is guided by satellite-derived gravity data.",
+          "color_hint": "55FF00"
+        },
+        {
+          "value": 45,
+          "name": "predicted-airborne-gravity",
+          "title": "45: Predicted from helicopter or flight-derived gravity",
+          "description": "Indirect measurement. Predicted based on helicopter/flight-derived gravity data.",
+          "color_hint": "FFCC1C"
+        },
+        {
+          "value": 46,
+          "name": "grounded-iceberg",
+          "title": "46: Grounded iceberg draft",
+          "description": "Indirect measurement. Depth estimated by calculating the draft of a grounded iceberg using satellite-derived freeboard measurement.",
+          "color_hint": "C8D21C"
+        },
+        {
+          "value": 47,
+          "name": "grounded-argo-float",
+          "title": "47: Grounded Argo float",
+          "description": "Indirect measurement. Depth derived from grounded Argo float data.",
+          "color_hint": "D2831B"
+        },
+        {
+          "value": 48,
+          "name": "animal-borne-logger",
+          "title": "48: Animal-borne data logger",
+          "description": "Indirect measurement. Depth measured by animal-borne data loggers.",
+          "color_hint": "CCD21B"
+        },
+        {
+          "value": 70,
+          "name": "pre-generated-grid",
+          "title": "70: Pre-generated grid",
+          "description": "Unknown. Depth value is taken from a pre-generated grid that is based on mixed source data types, e.g. single beam, multibeam, interpolation etc.",
+          "color_hint": "293C63"
+        },
+        {
+          "value": 71,
+          "name": "unknown-source",
+          "title": "71: Unknown source",
+          "description": "Unknown. Depth value from an unknown source.",
+          "color_hint": "00EB79"
+        },
+        {
+          "value": 72,
+          "name": "steering-points",
+          "title": "72: Steering points",
+          "description": "Unknown. Depth value used to constrain the grid in areas of poor data coverage.",
+          "color_hint": "A3FF8A"
+        }
+      ]
+    },
+    "source-netcdf": {
+      "type": "application/x-netcdf",
+      "roles": [
+        "source"
+      ],
+      "title": "BODC original TID netCDF"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "GEBCO global bathymetry and land elevation grids"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "GEBCO global bathymetry and land elevation grids"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use",
+      "type": "text/html",
+      "title": "Terms of use for the GEBCO Grid (public domain, attribution requested)"
+    },
+    {
+      "rel": "via",
+      "href": "https://www.gebco.net/data-products/gridded-bathymetry-data",
+      "type": "text/html",
+      "title": "GEBCO gridded bathymetry data (original source)"
+    },
+    {
+      "rel": "cite-as",
+      "href": "https://doi.org/10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa",
+      "type": "text/html",
+      "title": "GEBCO_2026 Grid DOI"
+    },
+    {
+      "rel": "describedby",
+      "href": "https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2026-grid",
+      "type": "text/html",
+      "title": "About the GEBCO_2026 Grid (GEBCO)"
+    },
+    {
+      "rel": "related",
+      "href": "../elevation/collection.json",
+      "type": "application/json",
+      "title": "GEBCO Grid: elevation of ocean and land, 15 arc-second"
+    },
+    {
+      "rel": "describedby",
+      "href": "https://wms.gebco.net/mapserv?request=GetCapabilities&service=WMS&version=1.3.0",
+      "type": "application/xml",
+      "title": "GEBCO WMS capabilities (layer GEBCO_LATEST_TID_2, the source of the class colours)"
+    },
+    {
+      "rel": "item",
+      "href": "./gebco-2026/gebco-2026.json",
+      "type": "application/geo+json",
+      "title": "GEBCO_2026 Grid"
+    },
+    {
+      "rel": "item",
+      "href": "./gebco-2025/gebco-2025.json",
+      "type": "application/geo+json",
+      "title": "GEBCO_2025 Grid"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/gebco/tid/collection.json",
+      "type": "text/html",
+      "title": "Open in the data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/gebco",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/gebco/issues",
+      "type": "text/html",
+      "title": "Report a problem"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/gebco",
+      "type": "text/html",
+      "title": "Hosting repository on Source Cooperative"
+    }
+  ],
+  "assets": {
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "collection-mirror"
+      ],
+      "title": "Item index (stac-geoparquet)",
+      "description": "Every edition of this collection, one row per item.",
+      "file:size": 50225,
+      "file:checksum": "d5011096c3f8e2a8507b123279b4162ae1dcb0"
+    },
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "roles": [
+        "thumbnail"
+      ],
+      "title": "Thumbnail: the North Atlantic",
+      "description": "The GEBCO_2026 TID classes in GEBCO's colours, 75 W to 15 E and 0 to 60 N.",
+      "file:size": 86203,
+      "file:checksum": "d50110e0326d52fcac019f9f0bc2617f164f38"
+    },
+    "overview": {
+      "href": "https://data.source.coop/portolan-mirrors/gebco/tid/overview-2026.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "overview",
+        "visual"
+      ],
+      "title": "Overview: GEBCO_2026 TID, whole globe",
+      "description": "The TID codes mode-resampled to 1/16 of the grid (5,400 x 2,700 cells, about 7.4 km), Byte with GEBCO's TID palette, nodata 127. A picture of the whole grid for a collection map; read values from the item. Built by `tools/make_visuals.py`.",
+      "file:size": 1415518,
+      "file:checksum": "d5011066ab9b67152db2fbdaa3946338950161",
+      "proj:code": "EPSG:4326",
+      "proj:shape": [
+        2700,
+        5400
+      ],
+      "proj:transform": [
+        0.066666666667,
+        0.0,
+        -180.0,
+        0.0,
+        -0.066666666667,
+        90.0
+      ],
+      "datetime": "2026-04-17T00:00:00Z",
+      "raster:spatial_resolution": 7420.8,
+      "bands": [
+        {
+          "name": "tid",
+          "data_type": "uint8",
+          "nodata": 127
+        }
+      ]
+    },
+    "style-default": {
+      "href": "./styles/default.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "title": "TID classes in GEBCO's colours",
+      "description": "MapLibre style over the GEBCO_2026 item's data COG.",
+      "file:size": 3726,
+      "file:checksum": "d50110d58b51d44e4e05465a50f9f369b994f1"
+    }
+  }
+}

@@ -1,0 +1,324 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/item-assets/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/contacts/v1.0.0/schema.json"
+  ],
+  "id": "elevation",
+  "title": "GEBCO Grid: elevation of ocean and land, 15 arc-second",
+  "description": "Elevation relative to mean sea level, in metres, for every 15 arc-second cell of the globe: negative values are ocean depths, positive values land and ice-surface heights. In the GEBCO_2026 Grid the values run from -10,931 m to 8,627 m. Each item is one yearly edition with three assets: `data`, the Int16 Cloud Optimized GeoTIFF (a copy on Source Cooperative, compared cell by cell with BODC's netCDF), `visual`, a coloured and hill-shaded picture at full resolution for web maps, and `source-netcdf`, BODC's original. `items.parquet` indexes the editions. The GEBCO Grid should NOT be used for navigation or for any other purpose involving safety at sea. See the [agent guide](AGENTS.md).",
+  "keywords": [
+    "bathymetry",
+    "topography",
+    "elevation",
+    "ocean depth",
+    "seafloor",
+    "DEM",
+    "GEBCO",
+    "Seabed 2030",
+    "global",
+    "15 arc-second"
+  ],
+  "license": "other",
+  "providers": [
+    {
+      "name": "General Bathymetric Chart of the Oceans (GEBCO)",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://www.gebco.net/",
+      "description": "GEBCO, a joint project of the International Hydrographic Organization (IHO) and the Intergovernmental Oceanographic Commission (IOC) of UNESCO, compiles the grid through the Nippon Foundation-GEBCO Seabed 2030 Project and places it in the public domain."
+    },
+    {
+      "name": "British Oceanographic Data Centre (BODC), National Oceanography Centre",
+      "roles": [
+        "processor"
+      ],
+      "url": "https://www.bodc.ac.uk/",
+      "description": "The Seabed 2030 Global Center at BODC assembles the grid from the regional centres' compilations and publishes it through the CEDA archive."
+    },
+    {
+      "name": "Australian Antarctic Division",
+      "roles": [
+        "processor"
+      ],
+      "url": "https://source.coop/ausantarctic/gebco",
+      "description": "Converted BODC's netCDF to the Cloud Optimized GeoTIFF the `data` asset links ([conversion scripts](https://github.com/AustralianAntarcticDivision/gebco))."
+    },
+    {
+      "name": "Portolan Mirrors",
+      "roles": [
+        "host",
+        "processor"
+      ],
+      "url": "https://source.coop/portolan-mirrors/gebco",
+      "email": "nissim@radiant.earth",
+      "description": "Checks the linked elevation COG against BODC's netCDF, builds the TID COG, the pictures and the indexes, and hosts the catalog on Source Cooperative."
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Portolan Mirrors",
+      "organization": "Portolan Mirrors",
+      "roles": [
+        "maintainer"
+      ],
+      "emails": [
+        {
+          "value": "nissim@radiant.earth"
+        }
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -90.0,
+          180.0,
+          90.0
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2025-07-18T00:00:00Z",
+          "2026-04-17T00:00:00Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-25T21:54:46Z",
+  "sci:doi": "10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa",
+  "sci:citation": "GEBCO Bathymetric Compilation Group 2026 (2026). The GEBCO_2026 Grid - a continuous terrain model for oceans and land at 15 arc-second intervals. NERC EDS British Oceanographic Data Centre NOC. doi:10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa",
+  "item_assets": {
+    "data": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Elevation (COG, metres)",
+      "bands": [
+        {
+          "name": "elevation",
+          "data_type": "int16",
+          "nodata": -32767,
+          "unit": "m",
+          "raster:spatial_resolution": 463.8
+        }
+      ]
+    },
+    "visual": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "visual"
+      ],
+      "title": "Visual: coloured, hill-shaded elevation (RGB COG)",
+      "bands": [
+        {
+          "name": "red",
+          "data_type": "uint8"
+        },
+        {
+          "name": "green",
+          "data_type": "uint8"
+        },
+        {
+          "name": "blue",
+          "data_type": "uint8"
+        }
+      ]
+    },
+    "source-netcdf": {
+      "type": "application/x-netcdf",
+      "roles": [
+        "source"
+      ],
+      "title": "BODC original netCDF"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "GEBCO global bathymetry and land elevation grids"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "GEBCO global bathymetry and land elevation grids"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://www.gebco.net/data-products/gridded-bathymetry/terms-of-use",
+      "type": "text/html",
+      "title": "Terms of use for the GEBCO Grid (public domain, attribution requested)"
+    },
+    {
+      "rel": "via",
+      "href": "https://www.gebco.net/data-products/gridded-bathymetry-data",
+      "type": "text/html",
+      "title": "GEBCO gridded bathymetry data (original source)"
+    },
+    {
+      "rel": "cite-as",
+      "href": "https://doi.org/10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa",
+      "type": "text/html",
+      "title": "GEBCO_2026 Grid DOI"
+    },
+    {
+      "rel": "describedby",
+      "href": "https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2026-grid",
+      "type": "text/html",
+      "title": "About the GEBCO_2026 Grid (GEBCO)"
+    },
+    {
+      "rel": "related",
+      "href": "https://data.source.coop/portolan-mirrors/copernicus-dem/catalog.json",
+      "type": "application/json",
+      "title": "Copernicus DEM GLO-30 (land only, 30 m), a Portolan catalog"
+    },
+    {
+      "rel": "related",
+      "href": "../tid/collection.json",
+      "type": "application/json",
+      "title": "GEBCO Grid: Type Identifier (TID), source of each cell, 15 arc-second"
+    },
+    {
+      "rel": "item",
+      "href": "./gebco-2026/gebco-2026.json",
+      "type": "application/geo+json",
+      "title": "GEBCO_2026 Grid"
+    },
+    {
+      "rel": "item",
+      "href": "./gebco-2025/gebco-2025.json",
+      "type": "application/geo+json",
+      "title": "GEBCO_2025 Grid"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/gebco/elevation/collection.json",
+      "type": "text/html",
+      "title": "Open in the data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/gebco",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/gebco/issues",
+      "type": "text/html",
+      "title": "Report a problem"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/gebco",
+      "type": "text/html",
+      "title": "Hosting repository on Source Cooperative"
+    }
+  ],
+  "assets": {
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "collection-mirror"
+      ],
+      "title": "Item index (stac-geoparquet)",
+      "description": "Every edition of this collection, one row per item.",
+      "file:size": 41436,
+      "file:checksum": "d50110875e3381e6184c64b419b918d3660ed1"
+    },
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "roles": [
+        "thumbnail"
+      ],
+      "title": "Thumbnail: Japan and the Izu-Bonin and Mariana trenches",
+      "description": "The GEBCO_2026 elevation picture, 125 to 155 E and 15 to 35 N.",
+      "file:size": 642250,
+      "file:checksum": "d501100127d4fae27a1746c7ec1bf0184838b7"
+    },
+    "overview": {
+      "href": "https://data.source.coop/portolan-mirrors/gebco/elevation/overview-2026.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "overview",
+        "visual"
+      ],
+      "title": "Overview: GEBCO_2026 elevation, whole globe",
+      "description": "The coloured, hill-shaded elevation picture averaged to 1/16 of the grid (5,400 x 2,700 cells, about 7.4 km), RGB WebP. A picture of the whole grid for a collection map; read values from the item. Built by `tools/make_visuals.py`.",
+      "file:size": 2991750,
+      "file:checksum": "d50110c6b73c3e4b20f5deeb7a93dfe810f2cf",
+      "proj:code": "EPSG:4326",
+      "proj:shape": [
+        2700,
+        5400
+      ],
+      "proj:transform": [
+        0.066666666667,
+        0.0,
+        -180.0,
+        0.0,
+        -0.066666666667,
+        90.0
+      ],
+      "datetime": "2026-04-17T00:00:00Z",
+      "raster:spatial_resolution": 7420.8,
+      "bands": [
+        {
+          "name": "red",
+          "data_type": "uint8"
+        },
+        {
+          "name": "green",
+          "data_type": "uint8"
+        },
+        {
+          "name": "blue",
+          "data_type": "uint8"
+        }
+      ]
+    },
+    "style-default": {
+      "href": "./styles/default.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "title": "Elevation, coloured and hill-shaded",
+      "description": "MapLibre style over the GEBCO_2026 item's visual COG.",
+      "file:size": 3186,
+      "file:checksum": "d501102d196f4f6e8ea6ec355347f8fc821a89"
+    }
+  }
+}
